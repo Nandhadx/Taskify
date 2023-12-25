@@ -37,8 +37,10 @@ All Admin Routes List
 --------------------------------------------
 --------------------------------------------*/
 Route::middleware(['auth', 'user-access:admin'])->group(function () {
-
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home');
+    Route::post('/admin/newfolder', [HomeController::class, 'newfolder'])->name('admin.newfolder');
+    Route::post('/admin/newteam', [HomeController::class, 'newteam'])->name('admin.newteam');
+    Route::post('/admin/newproject', [HomeController::class, 'newproject'])->name('admin.newproject');
 });
 
 /*------------------------------------------

@@ -59,4 +59,11 @@ class User extends Authenticatable
             get: fn ($value) =>  ["user", "admin", "manager"][$value],
         );
     }
+
+    public static function getUserNameById($userId)
+    {
+        $user = self::find($userId);
+
+        return $user ? $user->name : null;
+    }
 }
