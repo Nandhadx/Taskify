@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Projectfiles extends Model
+{
+    use HasFactory;
+
+
+    protected $table = 'attachment';
+    public $timestamps = false;
+
+    protected $fillable = [
+        'project_attachment',
+    ];
+}

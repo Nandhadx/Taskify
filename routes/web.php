@@ -41,6 +41,10 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::post('/admin/newfolder', [HomeController::class, 'newfolder'])->name('admin.newfolder');
     Route::post('/admin/newteam', [HomeController::class, 'newteam'])->name('admin.newteam');
     Route::post('/admin/newproject', [HomeController::class, 'newproject'])->name('admin.newproject');
+    Route::post('/admin/newteamuser', [HomeController::class, 'newteamuser'])->name('admin.newteamuser');
+    // stepformroute
+    Route::post('/admin/projectsave', [HomeController::class, 'projectsave'])->name('admin.projectsave');
+    //
 });
 
 /*------------------------------------------

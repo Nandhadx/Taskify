@@ -8,27 +8,24 @@ use App\Models\Folder;
 use App\Models\Project;
 use App\Models\TeamUser;
 use App\Models\Team;
+use App\Models\Projectfiles;
+use App\Models\User;
+use App\Models\ProjectWorker;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\ProjectInvitation;
+
 
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('auth');
     }
-
-    /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
     public function index(): View
     {
         return view('home');
@@ -37,6 +34,7 @@ class HomeController extends Controller
     {
         $user = Auth::user();
         if ($user->type == 'admin') {
+            $users = User::where('added_by', $user->id)->get();
             $folders = Folder::where('user_id', $user->id)->get();
             $teams = Team::where('admin_team_id', $user->id)->get();
             Log::info('Admin user accessing adminHome', [
@@ -46,6 +44,7 @@ class HomeController extends Controller
             return view('adminHome', [
                 'folders' => $folders,
                 'teams' => $teams,
+                'users' => $users,
             ]);
         } else {
             Log::warning('Unauthorized access to adminHome', [
@@ -59,7 +58,6 @@ class HomeController extends Controller
     {
         return view('managerHome');
     }
-
     public function newfolder(Request $request)
     {
         $user = Auth::user();
@@ -98,6 +96,7 @@ class HomeController extends Controller
     public function newteam(Request $request)
     {
         $user = Auth::user();
+
         try {
             $request->validate([
                 'teamName' => 'required|string|max:255',
@@ -162,5 +161,137 @@ class HomeController extends Controller
                 'errors' => [],
             ], 500);
         }
+    }
+    public function newteamuser(Request $request)
+    {
+        $user = Auth::user();
+        try {
+            $request->validate([
+                'user_id' => 'required',
+                'team_id' => 'required',
+            ]);
+            $Teamuser = new TeamUser();
+            $Teamuser->user_id = $request->input('user_id');
+            $Teamuser->team_id = $request->input('team_id');
+            $Teamuser->admin_id = $user->id;
+            $Teamuser->save();
+            return response()->json([
+                'success' => true,
+                'message' => 'project saved successfully',
+                'errors' => [],
+            ]);
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            Log::error('Validation failed: ' . json_encode($errors));
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $errors,
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('An error occurred: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while saving the folder.',
+                'errors' => [],
+            ], 500);
+        }
+    }
+
+    public function projectSave(Request $request)
+    {
+        $user = Auth::user();
+        try {
+            DB::beginTransaction();
+            $request->validate([
+                'projectName' => 'required|string|max:255',
+                'projectDetails' => 'required|string',
+                'projectCost' => 'required',
+                'clientName' => 'required|string',
+                'projectLocation' => 'required|string',
+                'projectDueDate' => 'required|date',
+                'workerName.*' => 'required|string',
+                'workerEmail.*' => 'required|email',
+                'workerDesignation.*' => 'required|string',
+                'workerPhone.*' => 'required|string',
+                'projectAttachment.*' => 'nullable|file|max:4048',
+                'folder_id'=> 'nullable'
+            ]);
+            $project = new Project();
+            $project->name = $request->input('projectName');
+            $project->project_details = $request->input('projectDetails');
+            $project->project_cost = $request->input('projectCost');
+            $project->client_name = $request->input('clientName');
+            $project->project_location = $request->input('projectLocation');
+            $project->project_due_date = $request->input('projectDueDate');
+            $project->status = $request->input('status');
+            $project->user_id = $user->id;
+            $project->folder_id = $request->input('folder_id');
+            $project->project_code = $this->generateProjectCode();
+            $addedFields = implode(', ', $request->input('newfield', []));
+            $project->addedfields = $addedFields;
+            $project->save();
+            if ($request->hasFile('projectAttachment')) {
+                foreach ($request->file('projectAttachment') as $file) {
+                    $fileName = time() . '_' . $file->getClientOriginalName();
+                    $file->storeAs('project_attachments', $fileName, 'public');
+                    Storage::disk('public')->exists('project_attachments/' . $fileName);
+                    $projectFile = new Projectfiles();
+                    $projectFile->admin_id = $user->id;
+                    $projectFile->project_id = $project->id;
+                    $projectFile->project_attachment = $fileName;
+                    $projectFile->save();
+                }
+            }
+            $project->files_id = $projectFile->id;
+            $project->update();
+            for ($i = 0; $i < count($request->input('workerName')); $i++) {
+                $worker = new User();
+                $worker->name = $request->input('workerName')[$i];
+                $worker->email = $request->input('workerEmail')[$i];
+                $worker->Designation = $request->input('workerDesignation')[$i];
+                $worker->phone = $request->input('workerPhone')[$i];
+                $worker->type = 0;
+                $worker->added_by = $user->id;
+                $worker->password = bcrypt($request->input('workerPhone')[$i]);
+                $worker->save();
+                Mail::to($worker->email)->send(new ProjectInvitation($worker->name, $project->project_code));
+                $projectWorker = new ProjectWorker();
+                $projectWorker->admin_id = $user->id;
+                $projectWorker->user_id = $worker->id;
+                $projectWorker->project_id = $project->id;
+                $projectWorker->save();
+            }
+            DB::commit();
+            return response()->json([
+                'success' => true,
+                'message' => 'Project saved successfully',
+                'errors' => [],
+            ]);
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            $errors = $e->errors();
+            Log::error('Validation failed: ' . json_encode($errors));
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $errors,
+            ], 422);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('An error occurred: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while saving the project.',
+                'errors' => [],
+            ], 500);
+        }
+    }
+    public static function generateProjectCode()
+    {
+        $prefix = 'PROJ';
+        $datePart = now()->format('Ymd');
+        $randomPart = mt_rand(1000, 9999);
+        return $prefix . '-' . $datePart . '-' . $randomPart;
     }
 }
