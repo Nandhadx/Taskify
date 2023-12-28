@@ -35,6 +35,7 @@ class HomeController extends Controller
         $user = Auth::user();
         if ($user->type == 'admin') {
             $users = User::where('added_by', $user->id)->get();
+            $tasks = Project::where('user_id', $user->id)->get();
             $folders = Folder::where('user_id', $user->id)->get();
             $teams = Team::where('admin_team_id', $user->id)->get();
             Log::info('Admin user accessing adminHome', [
@@ -45,6 +46,7 @@ class HomeController extends Controller
                 'folders' => $folders,
                 'teams' => $teams,
                 'users' => $users,
+                'tasks' => $tasks,
             ]);
         } else {
             Log::warning('Unauthorized access to adminHome', [
@@ -127,6 +129,24 @@ class HomeController extends Controller
             ], 500);
         }
     }
+    public function getProjectDetails($projectId)
+{
+    try {
+        $project = Project::findOrFail($projectId);
+
+        return response()->json([
+            'projectName' => $project->name,
+            'project_details' => $project->project_details,
+            'project_code' => $project->project_code,
+            'project_location' => $project->project_location,
+            'project_cost' => $project->project_cost,
+            'client_name' => $project->client_name,
+            'project_due_date' => $project->project_due_date,
+        ]);
+    } catch (\Exception $e) {
+        return response()->json(['error' => 'Project not found'], 404);
+    }
+}
     public function newproject(Request $request)
     {
         $user = Auth::user();
@@ -215,7 +235,7 @@ class HomeController extends Controller
                 'workerDesignation.*' => 'required|string',
                 'workerPhone.*' => 'required|string',
                 'projectAttachment.*' => 'nullable|file|max:4048',
-                'folder_id'=> 'nullable'
+                'folder_id' => 'nullable'
             ]);
             $project = new Project();
             $project->name = $request->input('projectName');

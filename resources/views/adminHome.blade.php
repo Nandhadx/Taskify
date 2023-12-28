@@ -19,9 +19,12 @@
                 width: 100%;
                 height: 300px;
             }
+
+            .hide-mobile {
+                display: none;
+            }
         }
 
-        /* Add styles for the loading screen */
         .loading-screen {
             display: none;
             position: fixed;
@@ -418,7 +421,7 @@
                                     <div class="card-header">
                                         <h3 class="card-title">Projects</h3>
                                     </div>
-                                    <div class="card-body border-bottom py-3">
+                                    <div class="card-body hide-mobile border-bottom py-3">
                                         <div class="d-flex">
                                             <div class="ms-2 d-inline-block">
                                                 <select class="form-control form-control">
@@ -446,7 +449,65 @@
                                         </div>
                                     </div>
                                     <div class="table-responsive">
+                                        <table class="table card-table table-bordered">
+                                            <thead>
+                                                <th>Project name</th>
+                                                <th>Project Code</th>
+                                                <th>Project Details</th>
+                                                <th>Process</th>
+                                                <th>No of People Involed</th>
+                                                <th>Start Date & End Date</th>
+                                                <th>no.of days take the complete the project</th>
+                                                <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($tasks as $task)
+                                                    <tr>
+                                                        <td><a href="invoice.html" class="text-reset"
+                                                                tabindex="-1">{{ $task->name }}</a></td>
+                                                        <td><span class="text-secondary">{{ $task->name }}</span></td>
+                                                        <td>
+                                                            {{ $task->name }}
+                                                            <a href="#"
+                                                                class="mt-1 btn btn-sm link-success projectdetails"
+                                                                data-project-id="{{ $task->id }}"
+                                                                data-bs-toggle="modal" data-bs-target="#modal-project">
+                                                                See More
+                                                            </a>
+                                                        </td>
+                                                        <td>
+                                                            {{ $task->name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ $task->name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ $task->name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ $task->name }}
+                                                        </td>
+                                                        <td class="text-end">
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                                <tr>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td>
 
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn link-success">See More</button>
+                                                    </td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td class="text-end"></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
                                     </div>
                                     <div class="card-footer d-flex align-items-center">
                                         <p class="m-0 text-secondary">Showing <span>1</span> to <span>8</span> of
@@ -474,6 +535,7 @@
                                             <li class="page-item">
                                                 <a class="page-link" href="#">
                                                     next
+                                                    <!-- Download SVG icon from http://tabler-icons.io/i/chevron-right -->
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24"
                                                         height="24" viewBox="0 0 24 24" stroke-width="2"
                                                         stroke="currentColor" fill="none" stroke-linecap="round"
@@ -826,7 +888,60 @@
             </div>
         </div>
     </div>
+
+    {{-- project model --}}
+    <div class="modal modal-blur fade" id="modal-project" tabindex="-1" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-project-title">Project Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modal-project-body">
+                    <!-- Project details content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <script>
+        $(document).ready(function() {
+            $('.projectdetails').on('click', function() {
+                var projectId = $(this).data('project-id');
+
+                $.ajax({
+                    url: '/admin/get-project-details/' + projectId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(data) {
+                        $('#modal-project-title').text('Project Details for ' + data
+                            .projectName);
+                        var projectDetailsHtml = '<ul>';
+                        projectDetailsHtml += '<li><strong>Project Name:</strong> ' + data
+                            .projectName + '</li>';
+                        projectDetailsHtml += '<li><strong>Project Code:</strong> ' + data
+                            .project_code + '</li>';
+                        projectDetailsHtml += '<li><strong>Project Location:</strong> ' + data
+                            .project_location + '</li>';
+                        projectDetailsHtml += '<li><strong>Project Cost:</strong> ' + data
+                            .project_cost + '</li>';
+                        projectDetailsHtml += '<li><strong>Client Name:</strong> ' + data
+                            .client_name + '</li>';
+                        projectDetailsHtml += '<li><strong>Due Date:</strong> ' + data
+                            .project_due_date + '</li>';
+                        projectDetailsHtml += '</ul>';
+                        $('#modal-project-body').html(projectDetailsHtml);
+                        $('#modal-project').modal('show');
+                    },
+                    error: function(error) {
+                        console.error('Error fetching project details:', error);
+                    }
+                });
+            });
+        });
+
         function submitForm() {
             event.preventDefault();
             $('#preloader').show();
