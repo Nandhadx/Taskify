@@ -12,6 +12,15 @@
                 height: 300px;
             }
         }
+
+        .scrollhidden::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollhidden {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
     <div class="page-wrapper">
         <div class="page-header d-print-none">
@@ -92,7 +101,8 @@
                                     </li>
                                 </ul>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body scrollhidden"
+                                style="min-height: 300px;overflow: hidden;overflow-y: scroll;height: 700px;">
                                 <div class="tab-content">
                                     {{-- Folder --}}
                                     <div class="tab-pane" id="tabs-home-7" role="tabpanel">
@@ -367,11 +377,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-9">
+                    <div class="col-md-9">
+                        <canvas id="projectChart"></canvas>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
                         <div class="row">
-                            <div class="col-md-12">
-                                <canvas id="projectChart"></canvas>
-                            </div>
                             <div class="col-md-12">
                                 <div class="card">
                                     <div class="card-header">
@@ -434,6 +446,7 @@
                                                         Carlson Limited
                                                     </td>
                                                     <td>
+<<<<<<< Updated upstream
                                                         87956621
                                                     </td>
                                                     <td>
@@ -709,54 +722,23 @@
                                                                 </a>
                                                             </div>
                                                         </span>
+=======
+                                                        <button class="btn link-success" onclick="toggleView()">See
+                                                            More</button>
+>>>>>>> Stashed changes
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </div>
                                     <div class="card-footer d-flex align-items-center">
-                                        <p class="m-0 text-secondary">Showing <span>1</span> to <span>8</span> of
-                                            <span>16</span> entries
-                                        </p>
-                                        <ul class="pagination m-0 ms-auto">
-                                            <li class="page-item disabled">
-                                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
-                                                    <!-- Download SVG icon from http://tabler-icons.io/i/chevron-left -->
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24"
-                                                        height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                                        stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                        <path d="M15 6l-6 6l6 6"></path>
-                                                    </svg>
-                                                    prev
-                                                </a>
-                                            </li>
-                                            <li class="page-item"><a class="page-link" href="#">1</a></li>
-                                            <li class="page-item active"><a class="page-link" href="#">2</a></li>
-                                            <li class="page-item"><a class="page-link" href="#">3</a></li>
-                                            <li class="page-item"><a class="page-link" href="#">4</a></li>
-                                            <li class="page-item"><a class="page-link" href="#">5</a></li>
-                                            <li class="page-item">
-                                                <a class="page-link" href="#">
-                                                    next
-                                                    <!-- Download SVG icon from http://tabler-icons.io/i/chevron-right -->
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24"
-                                                        height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                                        stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                        <path d="M9 6l6 6l-6 6"></path>
-                                                    </svg>
-                                                </a>
-                                            </li>
-                                        </ul>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+                <div id="targetDiv"></div>
             </div>
         </div>
     </div>
@@ -812,44 +794,134 @@
     </script>
     <div class="modal modal-blur fade" id="modal-simple" tabindex="-1" style="display: none;" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <form class="card" id="folderForm">
-                <div class="modal-content">
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label">Folder</label>
-                            <input type="text" class="form-control" id="folderName" placeholder="Folder Name">
+            @if (Auth::user()->is_premium == 1 || $foldersCount < $default->folder_count)
+                <form class="card" id="folderForm">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Folder</label>
+                                <input type="text" class="form-control" id="folderName" placeholder="Folder Name">
+                            </div>
+                            @csrf
                         </div>
-                        @csrf
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            <button type="button" class="btn btn-danger" id="saveFolderBtn">Save Folder</button>
+                        </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
-                            Cancel
-                        </button>
-                        <button type="button" class="btn btn-danger" id="saveFolderBtn">Save Folder</button>
+                </form>
+            @else
+                <div class="empty"style="background: #0000006b;">
+                    <div class="empty-header"><svg xmlns="http://www.w3.org/2000/svg"
+                            class="icon icon-tabler icon-tabler-lock" width="24" height="24" viewBox="0 0 24 24"
+                            stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                            <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path>
+                            <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path>
+                            <path d="M8 11v-4a4 4 0 1 1 8 0v4"></path>
+                        </svg></div>
+                    <p class="empty-title text-white">Oops… You just found an premium feture</p>
+                    <p class="empty-subtitle text-white">
+                        "To unlock premium features, users can easily elevate their experience by making a purchase,
+                        granting them access to a host of exclusive benefits and enhanced functionalities."
+                    </p>
+                    <div class="empty-action">
+                        <a href="./." class="btn btn-primary">
+                            <!-- Download SVG icon from http://tabler-icons.io/i/arrow-left -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M5 12l14 0"></path>
+                                <path d="M5 12l6 6"></path>
+                                <path d="M5 12l6 -6"></path>
+                            </svg>
+                            Take me home
+                        </a>
+                        <a href="./." class="btn btn-primary">
+                            <!-- Download SVG icon from http://tabler-icons.io/i/arrow-left -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M5 12l14 0"></path>
+                                <path d="M5 12l6 6"></path>
+                                <path d="M5 12l6 -6"></path>
+                            </svg>
+                            Upgrate
+                        </a>
                     </div>
                 </div>
-            </form>
+            @endif
         </div>
     </div>
     <div class="modal modal-blur fade" id="modal-team-simple" tabindex="-1" style="display: none;" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <form class="card" id="teamForm">
-                <div class="modal-content">
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label">Team</label>
-                            <input type="text" class="form-control" id="teamName" placeholder="team Name">
+            @if (Auth::user()->is_premium == 1 || $teamCount < $default->team_count)
+                <form class="card" id="teamForm">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Team</label>
+                                <input type="text" class="form-control" id="teamName" placeholder="team Name">
+                            </div>
+                            @csrf
                         </div>
-                        @csrf
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            <button type="button" class="btn btn-danger" id="saveteamBtn">Save Team</button>
+                        </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
-                            Cancel
-                        </button>
-                        <button type="button" class="btn btn-danger" id="saveteamBtn">Save Team</button>
+                </form>
+            @else
+                <div class="empty"style="background: #0000006b;">
+                    <div class="empty-header"><svg xmlns="http://www.w3.org/2000/svg"
+                            class="icon icon-tabler icon-tabler-lock" width="24" height="24" viewBox="0 0 24 24"
+                            stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                            <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path>
+                            <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path>
+                            <path d="M8 11v-4a4 4 0 1 1 8 0v4"></path>
+                        </svg></div>
+                    <p class="empty-title text-white">Oops… You just found an premium feture</p>
+                    <p class="empty-subtitle text-white">
+                        "To unlock premium features, users can easily elevate their experience by making a purchase,
+                        granting them access to a host of exclusive benefits and enhanced functionalities."
+                    </p>
+                    <div class="empty-action">
+                        <a href="./." class="btn btn-primary">
+                            <!-- Download SVG icon from http://tabler-icons.io/i/arrow-left -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M5 12l14 0"></path>
+                                <path d="M5 12l6 6"></path>
+                                <path d="M5 12l6 -6"></path>
+                            </svg>
+                            Take me home
+                        </a>
+                        <a href="./." class="btn btn-primary">
+                            <!-- Download SVG icon from http://tabler-icons.io/i/arrow-left -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M5 12l14 0"></path>
+                                <path d="M5 12l6 6"></path>
+                                <path d="M5 12l6 -6"></path>
+                            </svg>
+                            Upgrate
+                        </a>
                     </div>
                 </div>
-            </form>
+            @endif
         </div>
     </div>
     <div class="modal modal-blur fade" id="modal-project-simple" tabindex="-1" style="display: none;"
@@ -861,7 +933,12 @@
                         <div class="mb-3">
                             <label class="form-label">Project Name <br>(<span id="foldernametext"></span>)</label>
                             <input type="hidden" id="folderIdInput" name="folder_id">
-                            <input type="text" id="projectNameInput" name="project_name" placeholder="Project Name">
+                            <select id="projectNameInput" name="project_name" class="form-select">
+                                <option value="">Select User To Add</option>
+                                @foreach ($tasks as $create)
+                                    <option value="{{ $create->id }}">{{ $create->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         @csrf
                     </div>
@@ -875,8 +952,700 @@
             </form>
         </div>
     </div>
+<<<<<<< Updated upstream
     <script>
         $(document).ready(function() {
+=======
+    <div class="modal modal-blur fade" id="modal-user-simple" tabindex="-1" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <form class="card" id="userForm">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">User Name <br>(<span id="teamnametext"></span>)</label>
+                            <input type="hidden" id="teamIdInput" name="team_id">
+                            <select id="userNameInput" name="user_id" class="form-select">
+                                <option value="">Select User To Add</option>
+                                @foreach ($users as $person)
+                                    <option value="{{ $person->id }}">{{ $person->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @csrf
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="button" class="btn btn-danger" id="saveprojectBtn2">Save User as Team</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="modal modal-blur fade" id="modal-report" tabindex="-1" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            @if (Auth::user()->is_premium == 1 || $projectCount < $default->project_count)
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">New Project</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="projectformadmin" method="post" enctype="multipart/form-data">
+                        @csrf
+                        <div class="modal-body">
+                            <div id="step1" class="form-step active">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <h5 class="modal-title">Project Details</h5>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <div class="form-label">To Folder</div>
+                                            <select name="folder_id" class="form-select">
+                                                <option value="">Select Folder</option>
+                                                @foreach ($folders as $folder)
+                                                    <option value="{{ $folder->id }}">{{ $folder->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="dynamicFields" style="height: 500px; overflow: hidden; overflow-y: scroll;">
+                                    <div class="mb-3 row">
+                                        <label for="projectName" class="col-3 col-form-label required">Project
+                                            Name</label>
+                                        <div class="col">
+                                            <input type="text" pattern="[a-zA-Z]*" id="projectName"
+                                                name="projectName" class="form-control step-one-input"
+                                                placeholder="Enter project name">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectDetails" class="col-3 col-form-label required">Project
+                                            Details</label>
+                                        <div class="col">
+                                            <textarea id="projectDetails" name="projectDetails" class="form-control step-one-input"
+                                                placeholder="Enter project details"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectAttachment"
+                                            class="col-3 col-form-label form-label required ">Project
+                                            Attachment</label>
+                                        <div class="col">
+                                            <input type="file" id="projectAttachment" name="projectAttachment[]"
+                                                class="step-one-input form-control-file form-control" multiple
+                                                onchange="displaySelectedFiles()">
+                                            <small class="form-hint">Hold down the Ctrl key (Windows) or Command key (Mac)
+                                                to
+                                                select multiple files.</small>
+                                        </div>
+                                    </div>
+                                    <div id="selectedFilesContainer" class="mb-3 row">
+                                        <label class="col-3 col-form-label">Selected Files</label>
+                                        <div class="col">
+                                            <div class="list-group list-group-flush" id="selectedFilesList"></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectCost" class="col-3 col-form-label required">Project
+                                            Cost</label>
+                                        <div class="col">
+                                            <input type="number" id="projectCost" name="projectCost"
+                                                class="form-control step-one-input" placeholder="Enter project cost"
+                                                pattern="\d+(\.\d{1,2})?">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3 row">
+                                        <label for="clientName" class="col-3 col-form-label required">Client Name</label>
+                                        <div class="col">
+                                            <input type="text" id="clientName" name="clientName"
+                                                class="form-control step-one-input" placeholder="Enter client name">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectLocation" class="col-3 col-form-label required">Project
+                                            Location</label>
+                                        <div class="col">
+                                            <input type="text" id="projectLocation" name="projectLocation"
+                                                class="form-control step-one-input" placeholder="Enter project location">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectDueDate" class="col-3 col-form-label required">Project Due
+                                            Date</label>
+                                        <div class="col">
+                                            <input type="date" id="projectDueDate" name="projectDueDate"
+                                                class="form-control step-one-input">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <div class="col">
+                                            <div class="btn btn-primary" onclick="addMoreOption()">Add More</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
+                                        Cancel
+                                    </a>
+                                    <div class="btn btn-success step-one-next">Next</div>
+                                </div>
+                            </div>
+                            <div id="step2" class="form-step">
+                                <h5 class="modal-title">Workers Details</h5>
+                                <div class="modal-body">
+                                    <div class="btn btn-warning" onclick="removeWorker()">Remove Worker</div>
+                                    @if (Auth::user()->is_premium == 1 || $workersCount < $default->users_count)
+                                        <div class="btn btn-primary" onclick="addWorker(event)">Add Worker</div>
+                                    @else
+                                        <div class="btn btn-primary" disabled>Add Worker</div>
+                                    @endif
+                                </div>
+                                <div id="workerFormsContainer"
+                                    style="height: 415px; overflow: hidden; overflow-y: scroll;">
+                                    <div class="worker-form">
+                                        <div class="mb-3 row">
+                                            <label for="workerName" class="col-3 col-form-label required">Name</label>
+                                            <div class="col">
+                                                <input type="text" id="workerName" name="workerName[]"
+                                                    class="form-control worker-input" placeholder="Enter Name">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3 row">
+                                            <label for="workerEmail" class="col-3 col-form-label required">Email
+                                                address</label>
+                                            <div class="col">
+                                                <input type="email" id="workerEmail" name="workerEmail[]"
+                                                    class="form-control worker-input" placeholder="Enter email">
+                                                <small class="form-hint">We'll never share your email with anyone
+                                                    else.</small>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3 row">
+                                            <label for="workerDesignation"
+                                                class="col-3 col-form-label required">Designation</label>
+                                            <div class="col">
+                                                <input type="text" id="workerDesignation" name="workerDesignation[]"
+                                                    class="form-control worker-input" placeholder="Enter Designation">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3 row">
+                                            <label for="workerPhone" class="col-3 col-form-label required">Phone</label>
+                                            <div class="col">
+                                                <input type="number" id="workerPhone" name="workerPhone[]"
+                                                    class="form-control worker-input" placeholder="Phone">
+                                            </div>
+                                        </div>
+                                        <hr>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
+                                        Cancel
+                                    </a>
+                                    <div class="btn btn-warning" onclick="prevStep()">Previous</div>
+                                    <button class="btn btn-success worker-next">Next</button>
+                                </div>
+                            </div>
+                            <div id="step3" class="form-step">
+                                <div id="preloader" class="loading-screen">
+                                    <div class="loading-spinner"></div>
+                                </div>
+                                <div class="empty">
+                                    <p class="empty-title">You Want To ?</p>
+                                    <div class="empty-action">
+                                        <button class="btn btn-primary" onclick="submitForm()" id="projectaddadmin"><svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                class="icon icon-tabler icon-tabler-device-floppy" width="24"
+                                                height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                stroke="currentColor" fill="none" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                <path
+                                                    d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" />
+                                                <path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+                                                <path d="M14 4l0 4l-6 0l0 -4" />
+                                            </svg>Save Project</button>
+                                        <button class="btn btn-success" onclick="startProject()"><svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                class="icon icon-tabler icon-tabler-player-play-filled" width="24"
+                                                height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                stroke="currentColor" fill="none" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                <path
+                                                    d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"
+                                                    stroke-width="0" fill="currentColor" />
+                                            </svg>Start Project</button>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
+                                        Cancel
+                                    </a>
+                                    <button class="btn btn-warning" onclick="prevStep()">Previous</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+            @else
+                <div class="empty"style="background: #0000006b;">
+                    <div class="empty-header"><svg xmlns="http://www.w3.org/2000/svg"
+                            class="icon icon-tabler icon-tabler-lock" width="24" height="24" viewBox="0 0 24 24"
+                            stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                            <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path>
+                            <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path>
+                            <path d="M8 11v-4a4 4 0 1 1 8 0v4"></path>
+                        </svg></div>
+                    <p class="empty-title text-white">Oops… You just found an premium feture</p>
+                    <p class="empty-subtitle text-white">
+                        "To unlock premium features, users can easily elevate their experience by making a purchase,
+                        granting them access to a host of exclusive benefits and enhanced functionalities."
+                    </p>
+                    <div class="empty-action">
+                        <a href="./." class="btn btn-primary">
+                            <!-- Download SVG icon from http://tabler-icons.io/i/arrow-left -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M5 12l14 0"></path>
+                                <path d="M5 12l6 6"></path>
+                                <path d="M5 12l6 -6"></path>
+                            </svg>
+                            Take me home
+                        </a>
+                        <a href="./." class="btn btn-primary">
+                            <!-- Download SVG icon from http://tabler-icons.io/i/arrow-left -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M5 12l14 0"></path>
+                                <path d="M5 12l6 6"></path>
+                                <path d="M5 12l6 -6"></path>
+                            </svg>
+                            Upgrate
+                        </a>
+                    </div>
+                </div>
+            @endif
+
+        </div>
+    </div>
+    {{-- project model --}}
+    <div class="modal modal-blur fade" id="modal-project" tabindex="-1" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-project-title">Project Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modal-project-body">
+                    <!-- Project details content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        $(document).ready(function() {
+            // $('.projectdetails').on('click', function() {
+            //     var projectId = $(this).data('project-id');
+
+            //     $.ajax({
+            //         url: '/admin/get-project-details/' + projectId,
+            //         type: 'GET',
+            //         dataType: 'json',
+            //         success: function(data) {
+            //             $('#modal-project-title').text('Project Details for ' + data
+            //                 .projectName);
+            //             var projectDetailsHtml = '<ul>';
+            //             projectDetailsHtml += '<li><strong>Project Name:</strong> ' + data
+            //                 .projectName + '</li>';
+            //             projectDetailsHtml += '<li><strong>Project Code:</strong> ' + data
+            //                 .project_code + '</li>';
+            //             projectDetailsHtml += '<li><strong>Project Location:</strong> ' + data
+            //                 .project_location + '</li>';
+            //             projectDetailsHtml += '<li><strong>Project Cost:</strong> ' + data
+            //                 .project_cost + '</li>';
+            //             projectDetailsHtml += '<li><strong>Client Name:</strong> ' + data
+            //                 .client_name + '</li>';
+            //             projectDetailsHtml += '<li><strong>Due Date:</strong> ' + data
+            //                 .project_due_date + '</li>';
+            //             projectDetailsHtml += '</ul>';
+            //             $('#modal-project-body').html(projectDetailsHtml);
+            //             $('#modal-project').modal('show');
+            //         },
+            //         error: function(error) {
+            //             console.error('Error fetching project details:', error);
+            //         }
+            //     });
+            // });
+            $('.projectdetails').on('click', function() {
+                var projectId = $(this).data('project-id');
+
+                $.ajax({
+                    url: '/admin/get-project-details/' + projectId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(data) {
+                        $('#modal-project-title').text('Project Details for ' + data
+                            .projectName);
+                        var projectDetailsHtml = '<div class="list-group list-group-flush">';
+                        projectDetailsHtml +=
+                            '<a href="#" class="list-group-item list-group-item-action active" aria-current="true">';
+                        projectDetailsHtml += 'Project Name: ' + data.projectName;
+                        projectDetailsHtml += '</a>';
+                        projectDetailsHtml +=
+                            '<a href="#" class="list-group-item list-group-item-action">';
+                        projectDetailsHtml += 'Project Code: ' + data.project_code;
+                        projectDetailsHtml += '</a>';
+                        projectDetailsHtml +=
+                            '<a href="#" class="list-group-item list-group-item-action">';
+                        projectDetailsHtml += 'Project Location: ' + data.project_location;
+                        projectDetailsHtml += '</a>';
+                        projectDetailsHtml +=
+                            '<a href="#" class="list-group-item list-group-item-action">';
+                        projectDetailsHtml += 'Project Cost: ' + data.project_cost;
+                        projectDetailsHtml += '</a>';
+                        projectDetailsHtml +=
+                            '<a href="#" class="list-group-item list-group-item-action">';
+                        projectDetailsHtml += 'Client Name: ' + data.client_name;
+                        projectDetailsHtml += '</a>';
+                        projectDetailsHtml +=
+                            '<a href="#" class="list-group-item list-group-item-action">';
+                        projectDetailsHtml += 'Due Date: ' + data.project_due_date;
+                        projectDetailsHtml += '</a>';
+                        projectDetailsHtml += '</div>';
+
+                        $('#modal-project-body').html(projectDetailsHtml);
+                        $('#modal-project').modal('show');
+                    },
+                    error: function(error) {
+                        console.error('Error fetching project details:', error);
+                    }
+                });
+            });
+        });
+
+        function submitForm() {
+            event.preventDefault();
+            $('#preloader').show();
+            var formData = new FormData($('#projectformadmin')[0]);
+            var clonedWorkers = $('.worker-form:visible').map(function() {
+                return {
+                    name: $(this).find('[name="workerName[]"]').val(),
+                    email: $(this).find('[name="workerEmail[]"]').val(),
+                    designation: $(this).find('[name="workerDesignation[]"]').val(),
+                    phone: $(this).find('[name="workerPhone[]"]').val(),
+                };
+            }).get();
+            formData.append('status', 0);
+            $.ajax({
+                type: 'POST',
+                url: '/admin/projectsave',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    $('#preloader').hide();
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Success',
+                            text: response.message,
+                            icon: 'success',
+                        }).then(function() {
+                            location.reload();
+                        });
+                    } else {
+                        var errorMessage = response.message ||
+                            'Form submission failed. Please fix the errors and try again.';
+                        Swal.fire({
+                            title: 'Error',
+                            text: errorMessage,
+                            icon: 'error',
+                        });
+                    }
+                },
+                error: function(error) {
+                    $('#preloader').hide();
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Form submission failed. Please try again.',
+                        icon: 'error',
+                    });
+                    console.error(error);
+                },
+            });
+        }
+
+        function startProject() {
+            event.preventDefault();
+            $('#preloader').show();
+            var formData = new FormData($('#projectformadmin')[0]);
+            var clonedWorkers = $('.worker-form:visible').map(function() {
+                return {
+                    name: $(this).find('[name="workerName[]"]').val(),
+                    email: $(this).find('[name="workerEmail[]"]').val(),
+                    designation: $(this).find('[name="workerDesignation[]"]').val(),
+                    phone: $(this).find('[name="workerPhone[]"]').val(),
+                };
+            }).get();
+            formData.append('status', 1);
+            $.ajax({
+                type: 'POST',
+                url: '/admin/projectsave',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    $('#preloader').hide();
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Success',
+                            text: response.message,
+                            icon: 'success',
+                        }).then(function() {
+                            location.reload();
+                        });
+                    } else {
+                        var errorMessage = response.message ||
+                            'Form submission failed. Please fix the errors and try again.';
+                        Swal.fire({
+                            title: 'Error',
+                            text: errorMessage,
+                            icon: 'error',
+                        });
+                    }
+                },
+                error: function(error) {
+                    $('#preloader').hide();
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Form submission failed. Please try again.',
+                        icon: 'error',
+                    });
+                    console.error(error);
+                },
+            });
+        }
+
+        function addWorker() {
+            var clonedForm = document.querySelector('.worker-form').cloneNode(true);
+            clonedForm.classList.remove('worker-form');
+            clonedForm.style.display = 'block';
+            if (!projectWorkerForms[projectName]) {
+                projectWorkerForms[projectName] = [];
+            }
+            projectWorkerForms[projectName].push(clonedForm);
+            document.getElementById('workerFormsContainer').appendChild(clonedForm);
+            updateRemoveButtonVisibility();
+        }
+
+        function removeWorker() {
+            const forms = projectWorkerForms[projectName];
+            if (forms && forms.length > 0) {
+                const removedForm = forms.pop();
+                removedForm.remove();
+                updateRemoveButtonVisibility();
+            }
+        }
+
+        function updateRemoveButtonVisibility() {
+            const forms = projectWorkerForms[projectName];
+            const removeButton = document.querySelector('.btn-warning[onclick="removeWorker()"]');
+
+            if (forms && forms.length > 0) {
+                removeButton.removeAttribute('disabled');
+            } else {
+                removeButton.setAttribute('disabled', 'disabled');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('.step-one-next').addEventListener('click', function(event) {
+                event.preventDefault();
+                const inputFields = document.querySelectorAll('.step-one-input');
+                let isValid = true;
+                inputFields.forEach(input => {
+                    const value = input.value.trim();
+                    if (!value) {
+                        showErrorMessage(input, 'This field is required.');
+                        isValid = false;
+                    } else {
+                        hideErrorMessage(input);
+                    }
+                });
+                if (isValid) {
+                    const errorMessages = document.querySelectorAll('.text-danger');
+                    if (errorMessages.length === 0) {
+                        nextStep();
+                    }
+                }
+            });
+
+            function showErrorMessage(input, message) {
+                const errorContainer = document.createElement('div');
+                errorContainer.classList.add('text-danger', 'mt-1');
+                errorContainer.textContent = message;
+                const existingError = input.parentElement.querySelector('.text-danger');
+                if (existingError) {
+                    existingError.textContent = message;
+                } else {
+                    input.parentElement.appendChild(errorContainer);
+                }
+            }
+
+            function hideErrorMessage(input) {
+                const existingError = input.parentElement.querySelector('.text-danger');
+                if (existingError) {
+                    existingError.remove();
+                }
+            }
+        });
+        const workerNextButtons = document.querySelectorAll('.worker-next');
+        workerNextButtons.forEach(button => {
+            button.addEventListener('click', function(event) {
+                event.preventDefault();
+                const workerForm = button.closest('.form-step');
+                const workerInputFields = workerForm.querySelectorAll('.worker-input');
+                let isValidWorker = true;
+
+                workerInputFields.forEach(input => {
+                    const value = input.value.trim();
+                    if (!value) {
+                        showErrorMessage(input, 'This field is required.');
+                        isValidWorker = false;
+                    } else {
+                        hideErrorMessage(input);
+                    }
+                });
+                if (isValidWorker) {
+                    const errorMessages = workerForm.querySelectorAll('.text-danger');
+                    if (errorMessages.length === 0) {
+
+                        nextStep();
+                    }
+                }
+            });
+        });
+
+        function showErrorMessage(input, message) {
+            const errorContainer = document.createElement('div');
+            errorContainer.classList.add('text-danger', 'mt-1');
+            errorContainer.textContent = message;
+            const existingError = input.parentElement.querySelector('.text-danger');
+            if (existingError) {
+                existingError.textContent = message;
+            } else {
+                input.parentElement.appendChild(errorContainer);
+            }
+        }
+
+        function hideErrorMessage(input) {
+            const existingError = input.parentElement.querySelector('.text-danger');
+            if (existingError) {
+                existingError.remove();
+            }
+        }
+
+        let projectWorkerForms = {};
+        const projectName = 'project1';
+
+        function displaySelectedFiles() {
+            var fileInput = document.getElementById('projectAttachment');
+            var selectedFilesContainer = document.getElementById('selectedFilesList');
+            selectedFilesContainer.innerHTML = '';
+
+            for (var i = 0; i < fileInput.files.length; i++) {
+                var listItem = document.createElement('div');
+                listItem.classList.add('list-group-item', 'list-group-item-action', 'd-flex', 'justify-content-between',
+                    'align-items-center');
+
+                var fileNameDiv = document.createElement('div');
+                fileNameDiv.textContent = fileInput.files[i].name;
+                listItem.appendChild(fileNameDiv);
+
+                var deleteButton = document.createElement('button');
+                deleteButton.classList.add('btn', 'btn-danger', 'btn-sm');
+                deleteButton.innerHTML = '&times;';
+                deleteButton.onclick = function(index) {
+                    return function() {
+                        removeFile(index);
+                    };
+                }(i);
+
+                listItem.appendChild(deleteButton);
+                selectedFilesContainer.appendChild(listItem);
+            }
+        }
+
+        function removeFile(index) {
+            var fileInput = document.getElementById('projectAttachment');
+            fileInput.value = '';
+            displaySelectedFiles();
+        }
+
+        function addMoreOption() {
+            var newOptionDiv = document.createElement('div');
+            newOptionDiv.classList.add('mb-3', 'row', 'position-relative');
+            var labelDiv = document.createElement('label');
+            labelDiv.classList.add('col-3', 'col-form-label', 'required');
+            labelDiv.textContent = 'New Field';
+            var inputDiv = document.createElement('div');
+            inputDiv.classList.add('col');
+            var inputField = document.createElement('input');
+            inputField.setAttribute('type', 'text');
+            inputField.setAttribute('name', 'newfield[]');
+            inputField.classList.add('form-control');
+            inputField.setAttribute('placeholder', 'Enter new field');
+            inputDiv.appendChild(inputField);
+            var deleteButton = document.createElement('button');
+            deleteButton.classList.add('btn', 'btn-danger', 'btn-sm');
+            deleteButton.style.width = '50px';
+            deleteButton.innerHTML =
+                '<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-minus" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l6 0" /></svg>'; // Font Awesome trash icon
+            deleteButton.onclick = function() {
+                newOptionDiv.remove();
+            };
+            newOptionDiv.appendChild(labelDiv);
+            newOptionDiv.appendChild(inputDiv);
+            newOptionDiv.appendChild(deleteButton);
+            document.querySelector('#dynamicFields').appendChild(newOptionDiv);
+        }
+        let currentStep = 1;
+
+        function showStep(stepNumber) {
+            document.querySelectorAll('.form-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+        }
+
+        function nextStep() {
+            if (currentStep < 3) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+        $(document).ready(function() {
+>>>>>>> Stashed changes
             $('#saveFolderBtn').on('click', function() {
                 var folderName = $('#folderName').val();
                 $.ajaxSetup({
@@ -968,4 +1737,111 @@
             });
         });
     </script>
+<<<<<<< Updated upstream
+=======
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var firstTab = document.querySelector('.nav-link[data-bs-toggle="tab"]');
+            firstTab.classList.add('show', 'active');
+            var firstTabContent = document.querySelector(firstTab.getAttribute('href'));
+            firstTabContent.classList.add('show', 'active');
+        });
+        $(document).ready(function() {
+            $(".btn-action2").click(function() {
+                $(this).closest('.card').find('.silder-body').slideToggle();
+            });
+        });
+        var isViewLoaded = false;
+        function toggleView() {
+            if (isViewLoaded) {
+                $('#targetDiv').empty();
+                isViewLoaded = false;
+            } else {
+                $.ajax({
+                    url: '/admin/chat/',
+                    type: 'GET',
+                    dataType: 'html',
+                    success: function(data) {
+                        $('#targetDiv').html(data);
+                        isViewLoaded = true;
+                    },
+                    error: function(error) {
+                        console.error('Error fetching another view:', error);
+                    }
+                });
+            }
+        }
+    </script>
+    <script>
+        $(document).ready(function () {
+        // Function to get and display messages
+        function getMessages() {
+            $.get('/admin/chat/messages', function (data) {
+                var messages = data.messages;
+                var chatMessages = $('#chat-messages');
+                chatMessages.empty(); // Clear existing messages
+
+                // Loop through messages and append to the chat
+                $.each(messages, function (index, message) {
+                    chatMessages.append(`
+                        <div class="chat-item">
+                            <div class="row align-items-end">
+                                <div class="col-auto">
+                                    <span class="avatar" style="background-image: url(${message.user.avatar})"></span>
+                                </div>
+                                <div class="col col-lg-6">
+                                    <div class="chat-bubble">
+                                        <div class="chat-bubble-title">
+                                            <div class="row">
+                                                <div class="col chat-bubble-author">${message.user.name}</div>
+                                                <div class="col-auto chat-bubble-date">${message.created_at}</div>
+                                            </div>
+                                        </div>
+                                        <div class="chat-bubble-body">
+                                            <p>${message.content}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                });
+            });
+        }
+
+        // Function to send a message
+        function sendMessage(message) {
+            // Get the CSRF token from the meta tag
+            var csrfToken = $('meta[name="csrf-token"]').attr('content');
+
+            // Include the CSRF token in the request data
+            $.post('/admin/chat/send-message', { message: message, _token: csrfToken }, function (data) {
+                if (data.status === 'success') {
+                    // Clear the input field after sending the message
+                    $('#message-content').val('');
+                    // Refresh the messages
+                    getMessages();
+                } else {
+                    console.error('Failed to send message');
+                }
+            });
+        }
+
+        // Form submission to send a message
+        $('#chat-form').submit(function (e) {
+            e.preventDefault();
+            var message = $('#message-content').val();
+            if (message.trim() !== '') {
+                sendMessage(message);
+            }
+        });
+
+        // Set an interval to periodically update messages (every 5 seconds, for example)
+        setInterval(getMessages, 5000);
+
+        // Initial load of messages
+        getMessages();
+    });
+      </script>
+>>>>>>> Stashed changes
 @endsection

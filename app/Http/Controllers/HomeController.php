@@ -8,6 +8,13 @@ use App\Models\Folder;
 use App\Models\Project;
 use App\Models\TeamUser;
 use App\Models\Team;
+<<<<<<< Updated upstream
+=======
+use App\Models\Projectfiles;
+use App\Models\Plan;
+use App\Models\User;
+use App\Models\ProjectWorker;
+>>>>>>> Stashed changes
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -39,6 +46,11 @@ class HomeController extends Controller
         if ($user->type == 'admin') {
             $folders = Folder::where('user_id', $user->id)->get();
             $teams = Team::where('admin_team_id', $user->id)->get();
+            $default = Plan::where('id', '1')->first();
+            $projectCount = Project::where('user_id', $user->id)->count();
+            $teamCount = Team::where('admin_team_id', $user->id)->count();
+            $foldersCount = Folder::where('user_id', $user->id)->count();
+            $workersCount = User::where('added_by', $user->id)->count();
             Log::info('Admin user accessing adminHome', [
                 'user_id' => $user->id,
                 'user_name' => $user->name,
@@ -46,6 +58,17 @@ class HomeController extends Controller
             return view('adminHome', [
                 'folders' => $folders,
                 'teams' => $teams,
+<<<<<<< Updated upstream
+=======
+                'users' => $users,
+                'tasks' => $tasks,
+                'default' => $default,
+
+                'projectCount' => $projectCount,
+                'teamCount' => $teamCount,
+                'foldersCount' => $foldersCount,
+                'workersCount' => $workersCount,
+>>>>>>> Stashed changes
             ]);
         } else {
             Log::warning('Unauthorized access to adminHome', [
@@ -54,6 +77,11 @@ class HomeController extends Controller
             ]);
             return abort(403, 'Unauthorized');
         }
+    }
+    // chat
+    public function chat(): View
+    {
+        return view('chat');
     }
     public function managerHome(): View
     {
@@ -128,19 +156,37 @@ class HomeController extends Controller
             ], 500);
         }
     }
+<<<<<<< Updated upstream
+=======
+    public function getProjectDetails($projectId)
+    {
+        try {
+            $project = Project::findOrFail($projectId);
+            return response()->json([
+                'projectName' => $project->name,
+                'project_details' => $project->project_details,
+                'project_code' => $project->project_code,
+                'project_location' => $project->project_location,
+                'project_cost' => $project->project_cost,
+                'client_name' => $project->client_name,
+                'project_due_date' => $project->project_due_date,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Project not found'], 404);
+        }
+    }
+>>>>>>> Stashed changes
     public function newproject(Request $request)
     {
         $user = Auth::user();
         try {
             $request->validate([
-                'project_name' => 'required|string|max:255',
+                'project_name' => 'required',
                 'folder_id' => 'required',
             ]);
-            $Project = new Project();
-            $Project->name = $request->input('project_name');
+            $Project = Project::find($request->input('project_name'));
             $Project->folder_id = $request->input('folder_id');
-            $Project->user_id = $user->id;
-            $Project->save();
+            $Project->update();
             return response()->json([
                 'success' => true,
                 'message' => 'project saved successfully',
