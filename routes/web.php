@@ -45,6 +45,7 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     // stepformroute
     Route::post('/admin/projectsave', [HomeController::class, 'projectsave'])->name('admin.projectsave');
     Route::get('/admin/get-project-details/{projectId}', [HomeController::class, 'getProjectDetails'])->name('admin.getProjectDetails');
+    Route::get('/admin/chat/', [HomeController::class, 'chat'])->name('admin.chat');
 });
 
 /*------------------------------------------
