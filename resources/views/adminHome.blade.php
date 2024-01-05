@@ -60,20 +60,6 @@
         }
     </style>
     <div class="page-wrapper">
-        <div class="page-header d-print-none">
-            <div class="container-xl">
-                <div class="row g-2 align-items-center">
-                    <div class="col">
-                        <div class="page-pretitle">
-                            Overview
-                        </div>
-                        <h2 class="page-title">
-                            Horizontal layout
-                        </h2>
-                    </div>
-                </div>
-            </div>
-        </div>
         <div class="page-body">
             <div class="container">
                 <div class="row">
@@ -449,16 +435,16 @@
                                         </div>
                                     </div>
                                     <div class="table-responsive">
-                                        <table class="table card-table table-bordered">
-                                            <thead>
-                                                <th>Project name</th>
-                                                <th>Project Code</th>
-                                                <th>Project Details</th>
-                                                <th>Process</th>
-                                                <th>No of People Involed</th>
-                                                <th>Start Date & End Date</th>
-                                                <th>no.of days take the complete the project</th>
-                                                <th>Status</th>
+                                        <table class="table">
+                                            <thead class="">
+                                                <th class="text-dark">Project name</th>
+                                                <th class="text-dark">Project Code</th>
+                                                <th class="text-dark">Project Details</th>
+                                                <th class="text-dark">Process</th>
+                                                <th class="text-dark">No of People Involed</th>
+                                                <th class="text-dark">Start Date & End Date</th>
+                                                <th class="text-dark">no.of days take the complete the project</th>
+                                                <th class="text-dark">Status</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
