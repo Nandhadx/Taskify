@@ -130,36 +130,34 @@ class HomeController extends Controller
         }
     }
     public function getProjectDetails($projectId)
-{
-    try {
-        $project = Project::findOrFail($projectId);
+    {
+        try {
+            $project = Project::findOrFail($projectId);
 
-        return response()->json([
-            'projectName' => $project->name,
-            'project_details' => $project->project_details,
-            'project_code' => $project->project_code,
-            'project_location' => $project->project_location,
-            'project_cost' => $project->project_cost,
-            'client_name' => $project->client_name,
-            'project_due_date' => $project->project_due_date,
-        ]);
-    } catch (\Exception $e) {
-        return response()->json(['error' => 'Project not found'], 404);
+            return response()->json([
+                'projectName' => $project->name,
+                'project_details' => $project->project_details,
+                'project_code' => $project->project_code,
+                'project_location' => $project->project_location,
+                'project_cost' => $project->project_cost,
+                'client_name' => $project->client_name,
+                'project_due_date' => $project->project_due_date,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Project not found'], 404);
+        }
     }
-}
     public function newproject(Request $request)
     {
         $user = Auth::user();
         try {
             $request->validate([
-                'project_name' => 'required|string|max:255',
+                'project_name' => 'required',
                 'folder_id' => 'required',
             ]);
-            $Project = new Project();
-            $Project->name = $request->input('project_name');
+            $Project = Project::findOrFail($request->input('project_name'));
             $Project->folder_id = $request->input('folder_id');
-            $Project->user_id = $user->id;
-            $Project->save();
+            $Project->update();
             return response()->json([
                 'success' => true,
                 'message' => 'project saved successfully',

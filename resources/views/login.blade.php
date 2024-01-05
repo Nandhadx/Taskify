@@ -1,0 +1,75 @@
+@extends('layouts.app')
+@section('content')
+<div class="container container-tight my-0 px-lg-15">
+    <h2 class="h3 text-center mb-3" style="font-size: 27px;">
+        Create a free new account
+    </h2>
+    <form action="{{route('signup')}}" method="POST" novalidate="">
+        <div class="mb-3">
+            <label class="form-label"></label>
+            <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Fullname" autocomplete="on" style="border: 1px solid black; height: 45px;">
+            @error('name')
+            <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"></label>
+            <input type="text" class="form-control @error('company_name') is-invalid @enderror" name="company_name" placeholder="Company/Business name" autocomplete="on" style="border: 1px solid black; height: 45px;">
+            @error('company_name')
+            <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"></label>
+            <input type="text" class="form-control @error('Designation') is-invalid @enderror" name="Designation" placeholder="Designation (e.g., CEO/Project Manager/Lead)" autocomplete="on" style="border: 1px solid black; height: 45px;">
+            @error('Designation')
+            <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"></label>
+            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="your@email.com" autocomplete="on" style="border: 1px solid black; height: 45px;">
+            @error('email')
+            <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked" checked>
+            <label class="form-check-label" for="flexCheckChecked">
+                <div class="text mb-4">
+                    <span>Next also means agree to our <a href="your_privacy_policy_url">Privacy Policy</a> &amp; <a href="your_terms_of_use_url">Terms of Use</a></span>
+                </div>
+            </label>
+        </div>
+        <div class="form-footer">
+            <input type="submit" value="Next" class="btn btn-primary w-100" style="height: 50px;">
+            @csrf
+        </div>
+    </form>
+
+    <div class="hr-text">or</div>
+</div>
+
+<div class="container container-tight my-0 px-lg-15">
+    <h2 class="h3 text-center mb-3" style="font-size: 27px;">
+        Log in
+    </h2>
+    <form action="{{route('sign')}}" method="post" novalidate="">
+        <div class="mb-3">
+            <label class="form-label"></label>
+            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="your@email.com" autocomplete="on" style="border: 1px solid black; height: 45px;">
+            @error('email')
+            <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="form-footer mb-3">
+            <input type="submit" value="Next" class="btn btn-primary w-100" style="height: 50px;">
+            @csrf
+        </div></form>
+
+@endsection

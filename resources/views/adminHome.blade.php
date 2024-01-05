@@ -649,7 +649,12 @@
                         <div class="mb-3">
                             <label class="form-label">Project Name <br>(<span id="foldernametext"></span>)</label>
                             <input type="hidden" id="folderIdInput" name="folder_id">
-                            <input type="text" id="projectNameInput" name="project_name" placeholder="Project Name">
+                            <select id="projectNameInput" name="project_name" class="form-select">
+                                <option value="">Select Projects To Add</option>
+                                @foreach ($tasks as $per)
+                                    <option value="{{ $per->id }}">{{ $per->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         @csrf
                     </div>
@@ -799,8 +804,8 @@
                         <div id="step2" class="form-step">
                             <h5 class="modal-title">Workers Details</h5>
                             <div class="modal-body">
-                                <div class="btn btn-warning" onclick="removeWorker()">Remove Worker</div>
-                                <div class="btn btn-primary" onclick="addWorker(event)">Add Worker</div>
+                                <div class="btn btn-warning" onclick="removeWorkerteam()">Remove Worker</div>
+                                <div class="btn btn-primary" onclick="addWorkerteam(event)">Add Worker</div>
                             </div>
                             <div id="workerFormsContainer" style="height: 415px; overflow: hidden; overflow-y: scroll;">
                                 <div class="worker-form">
@@ -1055,6 +1060,8 @@
             document.getElementById('workerFormsContainer').appendChild(clonedForm);
             updateRemoveButtonVisibility();
         }
+
+
 
         function removeWorker() {
             const forms = projectWorkerForms[projectName];
