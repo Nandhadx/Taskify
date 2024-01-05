@@ -62,6 +62,10 @@ class HomeController extends Controller
     {
         return view('managerHome');
     }
+    public function chat()
+    {
+        return view('chat');
+    }
     public function newfolder(Request $request)
     {
         $user = Auth::user();

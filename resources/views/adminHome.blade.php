@@ -486,7 +486,7 @@
 
                                                     </td>
                                                     <td>
-                                                        <button class="btn link-success">See More</button>
+                                                        <button class="btn chat-page link-success">See More</button>
                                                     </td>
                                                     <td></td>
                                                     <td></td>
@@ -497,7 +497,8 @@
                                     </div>
                                     <div class="card-footer d-flex align-items-center">
                                         <p class="m-0 text-secondary">
-                                            Showing {{ $tasks->firstItem() }} to {{ $tasks->lastItem() }} of {{ $tasks->total() }} entries
+                                            Showing {{ $tasks->firstItem() }} to {{ $tasks->lastItem() }} of
+                                            {{ $tasks->total() }} entries
                                         </p>
                                         {{ $tasks->links('pagination::bootstrap-4') }}
                                     </div>
@@ -509,6 +510,7 @@
             </div>
         </div>
     </div>
+    <div class="renderchatpage"></div>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         var data = {
@@ -899,6 +901,31 @@
                     }
                 });
             });
+            $('.chat-page').on('click', function() {
+    if ($('.renderchatpage').is(':visible')) {
+        hideChatPage();
+    } else {
+        loadChatPage();
+    }
+});
+
+function loadChatPage() {
+    $.ajax({
+        url: '/admin/chat',
+        method: 'GET',
+        success: function(response) {
+            $('.renderchatpage').html(response).show();
+        },
+        error: function(error) {
+            console.error('Error loading chat page:', error);
+        }
+    });
+}
+
+function hideChatPage() {
+    $('.renderchatpage').hide();
+}
+
         });
 
         function submitForm() {
