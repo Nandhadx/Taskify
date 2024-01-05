@@ -35,7 +35,8 @@ class HomeController extends Controller
         $user = Auth::user();
         if ($user->type == 'admin') {
             $users = User::where('added_by', $user->id)->get();
-            $tasks = Project::where('user_id', $user->id)->get();
+            $tasks = Project::where('user_id', $user->id)->paginate(10);
+            $personproject = Project::where('user_id', $user->id)->get();
             $folders = Folder::where('user_id', $user->id)->get();
             $teams = Team::where('admin_team_id', $user->id)->get();
             Log::info('Admin user accessing adminHome', [
@@ -47,6 +48,7 @@ class HomeController extends Controller
                 'teams' => $teams,
                 'users' => $users,
                 'tasks' => $tasks,
+                'personproject' => $personproject,
             ]);
         } else {
             Log::warning('Unauthorized access to adminHome', [
