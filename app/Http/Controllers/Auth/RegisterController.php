@@ -40,7 +40,6 @@ class RegisterController extends Controller
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'Designation' => $request->input('Designation'),
-
         ]);
     }
 }
