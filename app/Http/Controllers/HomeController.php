@@ -59,40 +59,11 @@ class HomeController extends Controller
         }
     }
 
-    // public function getProjects(Request $request)
-    // {
-    //     $user = Auth::user();
-    //     if ($user->type == 'admin') {
-    //         $tasks = Project::where('user_id', $user->id)->paginate(1);
-    //         $ProjectWorker = ProjectWorker::where('user_id', $user->id)->paginate(1);
-    //         if ($request->ajax()) {
-    //             $view = view('projects',
-    //             [
-    //                 'tasks' => $tasks,
-    //                 'tasks' => $tasks,
-    //                 'tasks' => $tasks
-    //             ]
-    //             )->render();
-    //             $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
-    //             return response()->json(['table' => $view, 'pagination' => $pagination]);
-    //         }
-    //     } else {
-    //         Log::warning('Unauthorized access to adminHome', [
-    //             'user_id' => $user->id,
-    //             'user_name' => $user->name,
-    //         ]);
-    //         return abort(403, 'Unauthorized');
-    //     }
-    // }
     public function getProjects(Request $request)
     {
         $user = Auth::user();
         if ($user->type == 'admin') {
-            $tasks = DB::table('projects')
-                ->leftJoin('project_workers', 'projects.id', '=', 'project_workers.project_id')
-                ->where('project_workers.admin_id', '=', $user->id)
-                ->select('projects.*')
-                ->paginate(10);
+            $tasks = Project::where('user_id', $user->id)->paginate(1);
             if ($request->ajax()) {
                 $view = view('projects', ['tasks' => $tasks])->render();
                 $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
@@ -367,7 +338,7 @@ class HomeController extends Controller
         $randomPart = mt_rand(1000, 9999);
         return $prefix . '-' . $datePart . '-' . $randomPart;
     }
-    // admin
+// admin
     public function codeverify(Request $request)
     {
         $user = Auth::user();

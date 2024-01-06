@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use App\Models\User;
+use App\Models\PersonalAccess;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -45,7 +46,6 @@ class RegisterController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users|max:255',
             'Designation' => 'required|string|max:255',
-
         ]);
         $register_code = $this->generateRandomCode();
         $user = User::create([
@@ -56,11 +56,13 @@ class RegisterController extends Controller
             'password' => bcrypt($request->input('name')),
             'type' => '1',
         ]);
-
         Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
-
-
         if (auth()->attempt(array('email' => $user->email, 'password' => $request->input('name')))) {
+            $token = $this->generateToken();
+            $PersonalAccess = new PersonalAccess;
+            $PersonalAccess->user_id = $user->id;
+            $PersonalAccess->token = $token;
+            $PersonalAccess->save();
             if (auth()->user()->type == 'admin') {
                 return redirect()->route('admin.codeverify');
             } else if (auth()->user()->type == 'manager') {
@@ -70,25 +72,27 @@ class RegisterController extends Controller
             }
         }
     }
-
     protected function adminsignin(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
         ]);
-
         try {
             $register_code = $this->generateRandomCode();
             $user = User::where('email', $request->input('email'))->first();
             Log::error('User: ' . $user);
-
             if ($user) {
                 $user->register_code = $register_code;
                 $user->update();
                 Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
-
                 if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
+                    $user->register_code = $register_code;
                     Log::error('reachedaftersuth');
+                    $token = $this->generateToken();
+                    $PersonalAccess = new PersonalAccess;
+                    $PersonalAccess->user_id = $user->id;
+                    $PersonalAccess->token = $token;
+                    $PersonalAccess->save();
                     if (auth()->user()->type == 'admin') {
                         return redirect()->route('admin.codeverify');
                     } elseif (auth()->user()->type == 'manager') {
@@ -101,6 +105,9 @@ class RegisterController extends Controller
         } catch (\Exception $e) {
             Log::error('Error in adminsignin: ' . $e->getMessage());
         }
+    }
+    function generateToken($length = 32) {
+        return bin2hex(random_bytes($length));
     }
 
     protected function generateRandomCode()

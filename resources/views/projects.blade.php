@@ -1,7 +1,9 @@
 @foreach ($tasks as $task)
-@php
-dd($tasks);
-@endphp
+    @php
+        $admin = Auth::user();
+        $projectWorker = new \App\Models\ProjectWorker();
+        $workersdata = $projectWorker->workers($task->id, $admin->id);
+    @endphp
     <style>
         .table-bordered {
             border: 1px solid #dee2e6;
@@ -33,7 +35,7 @@ dd($tasks);
         <tbody>
             <tr>
                 <td style="width: 10%; height: 50px;"><a href="invoice.html" class="text-reset"
-                        tabindex="-1">{{ $task->id }}</a></td>
+                        tabindex="-1">{{ $task->name }}</a></td>
                 <td style="width: 10%; height: 50px;"><span class="text-secondary">{{ $task->project_code }}</span></td>
                 <td style="width: 20%; height: 50px;">
                     {{ $task->project_details }}
@@ -42,13 +44,15 @@ dd($tasks);
                         See More
                     </a>
                 </td>
-                <td style="width: 10%; height: 50px;">{{ $task->process }}</td>
-                <td style="width: 10%; height: 50px;">{{ $task->num_people_involved }}</td>
-                <td style="width: 15%; height: 50px;">{{ $task->start_date }} - {{ $task->end_date }}</td>
-                <td style="width: 10%; height: 50px;">{{ $task->days_to_complete }}</td>
+                <td style="width: 10%; height: 50px;">{{ $task->status }}</td>
+
+                <td style="width: 10%; height: 50px;">{{ $workersdata }}</td>
+                <td style="width: 15%; height: 50px;"></td>
+                <td style="width: 10%; height: 50px;"></td>
                 <td style="width: 15%; height: 50px;" class="text-end">{{ $task->status }}</td>
             </tr>
         </tbody>
+
     </table>
 @endforeach
 

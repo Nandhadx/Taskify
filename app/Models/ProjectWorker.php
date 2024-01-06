@@ -12,4 +12,11 @@ class ProjectWorker extends Model
     protected $table = 'project_workers';
     public $timestamps = false;
 
+    public function workers($projectid, $adminid)
+    {
+        return self::select('user_id')
+            ->where('project_id', $projectid)
+            ->where('admin_id', $adminid)
+            ->get();
+    }
 }

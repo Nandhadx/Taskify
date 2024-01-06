@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\ProjectWorker;
 class Project extends Model
 {
     use HasFactory;
@@ -18,9 +18,8 @@ class Project extends Model
             ->get();
     }
 
-    public function workers()
-    {
-        return $this->hasMany(ProjectWorker::class, 'project_id', 'id');
-    }
+
+
+
 
 }

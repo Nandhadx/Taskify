@@ -16,17 +16,21 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
     <style>
         @import url('https://rsms.me/inter/inter.css');
+
         :root {
             --tblr-font-sans-serif: 'Inter Var', -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif;
         }
+
         body {
             font-feature-settings: "cv03", "cv04", "cv11";
         }
+
         .height-tabs {
             min-height: 100vh;
         }
     </style>
 </head>
+
 <body>
     <script src="./dist/js/demo-theme.min.js?1692870487"></script>
     <div class="page">
@@ -38,8 +42,7 @@
                 </button>
                 <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
                     <a href=".">
-                        <img src="" width="110" height="32" alt="Teamlity"
-                            class="navbar-brand-image">
+                        <img src="" width="110" height="32" alt="Teamlity" class="navbar-brand-image">
                     </a>
                 </h1>
                 <div class="navbar-nav flex-row order-md-last">
@@ -55,7 +58,7 @@
                                     <path
                                         d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
                                 </svg>
-                                Upgrate Now
+                                Upgrade Now
                             </a>
                         </div>
                     </div>
@@ -221,6 +224,7 @@
                             <a href="#" class="dropdown-item">Feedback</a>
                             <div class="dropdown-divider"></div>
                             <a href="./settings.html" class="dropdown-item">Settings</a>
+                            <a href="{{ route('logoutall') }}" class="dropdown-item">Logoutall Devices</a>
                             <a class="dropdown-item" href="{{ route('logout') }}"
                                 onclick="event.preventDefault();
                                      document.getElementById('logout-form').submit();">
@@ -243,5 +247,43 @@
     <script src="{{ env('APP.ENV') }}/dist/js/tabler.min.js?1692870487" defer></script>
     <script src="{{ env('APP.ENV') }}/dist/js/demo.min.js?1692870487" defer></script>
 </body>
+<script>
+    $(document).ready(function() {
+        setInterval(checkTokenCount, 5000);
+    });
+
+    function checkTokenCount() {
+        $.ajax({
+            type: "GET",
+            url: "/get-token-count",
+            dataType: "json",
+            success: function(response) {
+                if (response.count > 1) {
+                    console.log("Token count is greater than 1.");
+                } else {
+                    console.log("Token count is 0. Logging out.");
+                    $.ajaxSetup({
+                        headers: {
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        }
+                    });
+                    $.ajax({
+                        type: "POST",
+                        url: "{{ route('logout') }}",
+                        success: function() {
+                            window.location.href = "{{ route('login.admin') }}";
+                        },
+                        error: function(error) {
+                            console.error("Logout failed", error);
+                        }
+                    });
+                }
+            },
+            error: function(error) {
+                console.error("Error fetching token count", error);
+            }
+        });
+    }
+</script>
 
 </html>
