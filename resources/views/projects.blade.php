@@ -1,6 +1,6 @@
 @foreach ($tasks as $task)
 @php
-print_r($task);
+dd($tasks);
 @endphp
     <style>
         .table-bordered {

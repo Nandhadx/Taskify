@@ -87,7 +87,6 @@ class HomeController extends Controller
     public function getProjects(Request $request)
     {
         $user = Auth::user();
-
         if ($user->type == 'admin') {
             $tasks = DB::table('projects')
                 ->leftJoin('project_workers', 'projects.id', '=', 'project_workers.project_id')
