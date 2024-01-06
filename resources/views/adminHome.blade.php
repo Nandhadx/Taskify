@@ -121,7 +121,7 @@
                                     </li>
                                 </ul>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body" style="height: 500px; overflow: hidden; overflow-y: scroll;" >
                                 <div class="tab-content">
                                     {{-- Folder --}}
                                     <div class="tab-pane" id="tabs-home-7" role="tabpanel">
@@ -402,107 +402,109 @@
                             <div class="col-md-12">
                                 <canvas id="projectChart"></canvas>
                             </div>
-                            <div class="col-md-12">
-                                <div class="card">
-                                    <div class="card-header">
-                                        <h3 class="card-title">Projects</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Projects</h3>
+                            </div>
+                            <div class="card-body hide-mobile border-bottom py-3">
+                                <div class="d-flex">
+                                    <div class="ms-2 d-inline-block">
+                                        <select class="form-control form-control">
+                                            <option value="">Year</option>
+                                            <option value="1">One</option>
+                                            <option value="2">Two</option>
+                                            <option value="3">Three</option>
+                                        </select>
                                     </div>
-                                    <div class="card-body hide-mobile border-bottom py-3">
-                                        <div class="d-flex">
-                                            <div class="ms-2 d-inline-block">
-                                                <select class="form-control form-control">
-                                                    <option value="">Year</option>
-                                                    <option value="1">One</option>
-                                                    <option value="2">Two</option>
-                                                    <option value="3">Three</option>
-                                                </select>
-                                            </div>
-                                            <div class="ms-2 d-inline-block">
-                                                <select class="form-control form-control">
-                                                    <option value="">This Month</option>
-                                                    <option value="1">One</option>
-                                                    <option value="2">Two</option>
-                                                    <option value="3">Three</option>
-                                                </select>
-                                            </div>
-                                            <div class="ms-auto text-secondary">
-                                                Project Code:
-                                                <div class="ms-2 d-inline-block">
-                                                    <input type="text" class="form-control form-control-rounded"
-                                                        aria-label="Search invoice">
-                                                </div>
-                                            </div>
+                                    <div class="ms-2 d-inline-block">
+                                        <select class="form-control form-control">
+                                            <option value="">This Month</option>
+                                            <option value="1">One</option>
+                                            <option value="2">Two</option>
+                                            <option value="3">Three</option>
+                                        </select>
+                                    </div>
+                                    <div class="ms-auto text-secondary">
+                                        Project Code:
+                                        <div class="ms-2 d-inline-block">
+                                            <input type="text" class="form-control form-control-rounded"
+                                                aria-label="Search invoice">
                                         </div>
                                     </div>
-                                    <div class="table-responsive">
-                                        <table class="table">
-                                            <thead class="">
-                                                <th class="text-dark">Project name</th>
-                                                <th class="text-dark">Project Code</th>
-                                                <th class="text-dark">Project Details</th>
-                                                <th class="text-dark">Process</th>
-                                                <th class="text-dark">No of People Involed</th>
-                                                <th class="text-dark">Start Date & End Date</th>
-                                                <th class="text-dark">no.of days take the complete the project</th>
-                                                <th class="text-dark">Status</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach ($tasks as $task)
-                                                    <tr>
-                                                        <td><a href="invoice.html" class="text-reset"
-                                                                tabindex="-1">{{ $task->name }}</a></td>
-                                                        <td><span class="text-secondary">{{ $task->name }}</span></td>
-                                                        <td>
-                                                            {{ $task->name }}
-                                                            <a href="#"
-                                                                class="mt-1 btn btn-sm link-success projectdetails"
-                                                                data-project-id="{{ $task->id }}"
-                                                                data-bs-toggle="modal" data-bs-target="#modal-project">
-                                                                See More
-                                                            </a>
-                                                        </td>
-                                                        <td>
-                                                            {{ $task->name }}
-                                                        </td>
-                                                        <td>
-                                                            {{ $task->name }}
-                                                        </td>
-                                                        <td>
-                                                            {{ $task->name }}
-                                                        </td>
-                                                        <td>
-                                                            {{ $task->name }}
-                                                        </td>
-                                                        <td class="text-end">
-                                                        </td>
-                                                    </tr>
-                                                @endforeach
-                                                <tr>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td>
-
-                                                    </td>
-                                                    <td>
-                                                        <button class="btn chat-page link-success">See More</button>
-                                                    </td>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td class="text-end"></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="card-footer d-flex align-items-center">
-                                        <p class="m-0 text-secondary">
-                                            Showing {{ $tasks->firstItem() }} to {{ $tasks->lastItem() }} of
-                                            {{ $tasks->total() }} entries
-                                        </p>
-                                        {{ $tasks->links('pagination::bootstrap-4') }}
-                                    </div>
                                 </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead class="">
+                                        <th class="text-dark">Project name</th>
+                                        <th class="text-dark">Project Code</th>
+                                        <th class="text-dark">Project Details</th>
+                                        <th class="text-dark">Process</th>
+                                        <th class="text-dark">No of People Involed</th>
+                                        <th class="text-dark">Start Date & End Date</th>
+                                        <th class="text-dark">no.of days take the complete the project</th>
+                                        <th class="text-dark">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($tasks as $task)
+                                            <tr>
+                                                <td><a href="invoice.html" class="text-reset"
+                                                        tabindex="-1">{{ $task->name }}</a></td>
+                                                <td><span class="text-secondary">{{ $task->name }}</span></td>
+                                                <td>
+                                                    {{ $task->name }}
+                                                    <a href="#"
+                                                        class="mt-1 btn btn-sm link-success projectdetails"
+                                                        data-project-id="{{ $task->id }}"
+                                                        data-bs-toggle="modal" data-bs-target="#modal-project">
+                                                        See More
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    {{ $task->name }}
+                                                </td>
+                                                <td>
+                                                    {{ $task->name }}
+                                                </td>
+                                                <td>
+                                                    {{ $task->name }}
+                                                </td>
+                                                <td>
+                                                    {{ $task->name }}
+                                                </td>
+                                                <td class="text-end">
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                        <tr>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>
+
+                                            </td>
+                                            <td>
+                                                <button class="btn chat-page link-success">See More</button>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td class="text-end"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="card-footer d-flex align-items-center">
+                                <p class="m-0 text-secondary">
+                                    Showing {{ $tasks->firstItem() }} to {{ $tasks->lastItem() }} of
+                                    {{ $tasks->total() }} entries
+                                </p>
+                                {{ $tasks->links('pagination::bootstrap-4') }}
                             </div>
                         </div>
                     </div>
@@ -760,8 +762,8 @@
                         <div id="step2" class="form-step">
                             <h5 class="modal-title">Workers Details</h5>
                             <div class="modal-body">
-                                <div class="btn btn-warning" onclick="removeWorkerteam()">Remove Worker</div>
-                                <div class="btn btn-primary" onclick="addWorkerteam(event)">Add Worker</div>
+                                <div class="btn btn-warning" onclick="removeWorker()">Remove Worker</div>
+                                <div class="btn btn-primary" onclick="addWorker(event)">Add Worker</div>
                             </div>
                             <div id="workerFormsContainer" style="height: 415px; overflow: hidden; overflow-y: scroll;">
                                 <div class="worker-form">
@@ -849,8 +851,6 @@
             </div>
         </div>
     </div>
-
-    {{-- project model --}}
     <div class="modal modal-blur fade" id="modal-project" tabindex="-1" style="display: none;" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -902,29 +902,29 @@
                 });
             });
             $('.chat-page').on('click', function() {
-    if ($('.renderchatpage').is(':visible')) {
-        hideChatPage();
-    } else {
-        loadChatPage();
-    }
-});
+                if ($('.renderchatpage').is(':visible')) {
+                    hideChatPage();
+                } else {
+                    loadChatPage();
+                }
+            });
 
-function loadChatPage() {
-    $.ajax({
-        url: '/admin/chat',
-        method: 'GET',
-        success: function(response) {
-            $('.renderchatpage').html(response).show();
-        },
-        error: function(error) {
-            console.error('Error loading chat page:', error);
-        }
-    });
-}
+            function loadChatPage() {
+                $.ajax({
+                    url: '/admin/chat',
+                    method: 'GET',
+                    success: function(response) {
+                        $('.renderchatpage').html(response).show();
+                    },
+                    error: function(error) {
+                        console.error('Error loading chat page:', error);
+                    }
+                });
+            }
 
-function hideChatPage() {
-    $('.renderchatpage').hide();
-}
+            function hideChatPage() {
+                $('.renderchatpage').hide();
+            }
 
         });
 
