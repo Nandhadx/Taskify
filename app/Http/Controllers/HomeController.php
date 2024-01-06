@@ -318,4 +318,39 @@ class HomeController extends Controller
         $randomPart = mt_rand(1000, 9999);
         return $prefix . '-' . $datePart . '-' . $randomPart;
     }
+// admin
+    public function codeverify(Request $request)
+    {
+        $user = Auth::user();
+        return view('mail', ['user' => $user]);
+
+    }
+    public function codeverifypost(Request $request)
+    {
+        $user = Auth::user();
+        try {
+            $request->validate([
+                'code1' => 'required|digits:1',
+                'code2' => 'required|digits:1',
+                'code3' => 'required|digits:1',
+                'code4' => 'required|digits:1',
+            ]);
+            $enteredCode = $request->input('code1') .
+                $request->input('code2') .
+                $request->input('code3') .
+                $request->input('code4');
+            $userCode = $user->register_code;
+            if ($enteredCode == $userCode) {
+                return redirect('/admin/home');
+            } else {
+                return redirect()->back()->with('error', 'Incorrect verification code');
+            }
+        } catch (\Exception $e) {
+            Log::error('Database error:', ['error' => $e->getMessage()]);
+        }
+
+    }
+
+
+
 }

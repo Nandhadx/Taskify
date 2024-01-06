@@ -8,17 +8,29 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HandlerController;
 
 Auth::routes();
-
-Route::get('/log_in', [HandlerController::class, 'login'])->name('login.userall');
-
-Route::post('/sign', [LoginController::class, 'sign'])->name('sign');
+// admin
+Route::get('/', [HandlerController::class, 'login'])->name('login.admin');
 Route::post('/signup', [RegisterController::class, 'signup'])->name('signup');
+Route::post('/adminsignin', [RegisterController::class, 'adminsignin'])->name('adminsignin');
+
+
+// user
+// Route::get('/userlogin', [HandlerController::class, 'userlogin'])->name('login.user');
+// Route::post('/usersignup', [RegisterController::class, 'usersignup'])->name('usersignup');
+
+// visitor
+// Route::get('/visitorlogin', [HandlerController::class, 'adminlogin'])->name('login.visitor');
+// Route::post('/visitorsignup', [RegisterController::class, 'visitorsignup'])->name('visitorsignup');
+
 
 Route::middleware(['auth', 'user-access:user'])->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
 });
-
 Route::middleware(['auth', 'user-access:admin'])->group(function () {
+
+    Route::get('/admin/codeverify', [HomeController::class, 'codeverify'])->name('admin.codeverify');
+    Route::post('/admin/codeverifypost', [HomeController::class, 'codeverifypost'])->name('admin.codeverifypost');
+
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home');
     Route::post('/admin/newfolder', [HomeController::class, 'newfolder'])->name('admin.newfolder');
     Route::post('/admin/newteam', [HomeController::class, 'newteam'])->name('admin.newteam');
@@ -30,5 +42,8 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
 });
 
 Route::middleware(['auth', 'user-access:manager'])->group(function () {
+
+
+
     Route::get('/manager/home', [HomeController::class, 'managerHome'])->name('manager.home');
 });

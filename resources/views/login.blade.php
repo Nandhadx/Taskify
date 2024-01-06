@@ -58,7 +58,7 @@
     <h2 class="h3 text-center mb-3" style="font-size: 27px;">
         Log in
     </h2>
-    <form action="{{route('sign')}}" method="post" novalidate="">
+    <form action="{{route('adminsignin')}}" method="post" novalidate="">
         <div class="mb-3">
             <label class="form-label"></label>
             <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="your@email.com" autocomplete="on" style="border: 1px solid black; height: 45px;">

@@ -22,8 +22,10 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password',
-        'type'
+        'Designation',
+        'register_code',
+        'type',
+        'password'
     ];
 
     /**
@@ -56,7 +58,7 @@ class User extends Authenticatable
     protected function type(): Attribute
     {
         return new Attribute(
-            get: fn ($value) =>  ["user", "admin", "manager"][$value],
+            get: fn($value) => ["user", "admin", "manager"][$value],
         );
     }
 
