@@ -32,6 +32,9 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::post('/admin/codeverifypost', [HomeController::class, 'codeverifypost'])->name('admin.codeverifypost');
 
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home');
+
+    Route::get('/admin/projects', [HomeController::class, 'getProjects']);
+
     Route::post('/admin/newfolder', [HomeController::class, 'newfolder'])->name('admin.newfolder');
     Route::post('/admin/newteam', [HomeController::class, 'newteam'])->name('admin.newteam');
     Route::post('/admin/newproject', [HomeController::class, 'newproject'])->name('admin.newproject');

@@ -58,6 +58,7 @@
                 transform: rotate(360deg);
             }
         }
+
     </style>
     <div class="page-wrapper">
         <div class="page-body">
@@ -414,19 +415,19 @@
                             <div class="card-body hide-mobile border-bottom py-3">
                                 <div class="d-flex">
                                     <div class="ms-2 d-inline-block">
-                                        <select class="form-control form-control">
+                                        <select class="form-control" name="year">
                                             <option value="">Year</option>
-                                            <option value="1">One</option>
-                                            <option value="2">Two</option>
-                                            <option value="3">Three</option>
+                                            @for ($year = date("Y"); $year >= 2020; $year--)
+                                                <option value="{{ $year }}">{{ $year }}</option>
+                                            @endfor
                                         </select>
                                     </div>
                                     <div class="ms-2 d-inline-block">
-                                        <select class="form-control form-control">
+                                        <select class="form-control" name="month">
                                             <option value="">This Month</option>
-                                            <option value="1">One</option>
-                                            <option value="2">Two</option>
-                                            <option value="3">Three</option>
+                                            @for ($month = 1; $month <= 12; $month++)
+                                                <option value="{{ $month }}">{{ date("F", mktime(0, 0, 0, $month, 1)) }}</option>
+                                            @endfor
                                         </select>
                                     </div>
                                     <div class="ms-auto text-secondary">
@@ -438,73 +439,10 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="table-responsive">
-                                <table class="table">
-                                    <thead class="">
-                                        <th class="text-dark">Project name</th>
-                                        <th class="text-dark">Project Code</th>
-                                        <th class="text-dark">Project Details</th>
-                                        <th class="text-dark">Process</th>
-                                        <th class="text-dark">No of People Involed</th>
-                                        <th class="text-dark">Start Date & End Date</th>
-                                        <th class="text-dark">no.of days take the complete the project</th>
-                                        <th class="text-dark">Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($tasks as $task)
-                                            <tr>
-                                                <td><a href="invoice.html" class="text-reset"
-                                                        tabindex="-1">{{ $task->name }}</a></td>
-                                                <td><span class="text-secondary">{{ $task->name }}</span></td>
-                                                <td>
-                                                    {{ $task->name }}
-                                                    <a href="#"
-                                                        class="mt-1 btn btn-sm link-success projectdetails"
-                                                        data-project-id="{{ $task->id }}"
-                                                        data-bs-toggle="modal" data-bs-target="#modal-project">
-                                                        See More
-                                                    </a>
-                                                </td>
-                                                <td>
-                                                    {{ $task->name }}
-                                                </td>
-                                                <td>
-                                                    {{ $task->name }}
-                                                </td>
-                                                <td>
-                                                    {{ $task->name }}
-                                                </td>
-                                                <td>
-                                                    {{ $task->name }}
-                                                </td>
-                                                <td class="text-end">
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                        <tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>
-
-                                            </td>
-                                            <td>
-                                                <button class="btn chat-page link-success">See More</button>
-                                            </td>
-                                            <td></td>
-                                            <td></td>
-                                            <td class="text-end"></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                            <button class="btn chat-page btn-success">Chat Now</button>
+                            <div class="table-responsive" id="projectTableContainer">
                             </div>
-                            <div class="card-footer d-flex align-items-center">
-                                <p class="m-0 text-secondary">
-                                    Showing {{ $tasks->firstItem() }} to {{ $tasks->lastItem() }} of
-                                    {{ $tasks->total() }} entries
-                                </p>
-                                {{ $tasks->links('pagination::bootstrap-4') }}
+                            <div class="card-footer d-flex align-items-center" id="paginationContainer">
                             </div>
                         </div>
                     </div>
@@ -869,38 +807,6 @@
     </div>
     <script>
         $(document).ready(function() {
-            $('.projectdetails').on('click', function() {
-                var projectId = $(this).data('project-id');
-
-                $.ajax({
-                    url: '/admin/get-project-details/' + projectId,
-                    type: 'GET',
-                    dataType: 'json',
-                    success: function(data) {
-                        $('#modal-project-title').text('Project Details for ' + data
-                            .projectName);
-                        var projectDetailsHtml = '<ul>';
-                        projectDetailsHtml += '<li><strong>Project Name:</strong> ' + data
-                            .projectName + '</li>';
-                        projectDetailsHtml += '<li><strong>Project Code:</strong> ' + data
-                            .project_code + '</li>';
-                        projectDetailsHtml += '<li><strong>Project Location:</strong> ' + data
-                            .project_location + '</li>';
-                        projectDetailsHtml += '<li><strong>Project Cost:</strong> ' + data
-                            .project_cost + '</li>';
-                        projectDetailsHtml += '<li><strong>Client Name:</strong> ' + data
-                            .client_name + '</li>';
-                        projectDetailsHtml += '<li><strong>Due Date:</strong> ' + data
-                            .project_due_date + '</li>';
-                        projectDetailsHtml += '</ul>';
-                        $('#modal-project-body').html(projectDetailsHtml);
-                        $('#modal-project').modal('show');
-                    },
-                    error: function(error) {
-                        console.error('Error fetching project details:', error);
-                    }
-                });
-            });
             $('.chat-page').on('click', function() {
                 if ($('.renderchatpage').is(':visible')) {
                     hideChatPage();
@@ -908,7 +814,6 @@
                     loadChatPage();
                 }
             });
-
             function loadChatPage() {
                 $.ajax({
                     url: '/admin/chat',
@@ -1375,5 +1280,32 @@
                 $(this).closest('.card').find('.silder-body').slideToggle();
             });
         });
+
+
+
+        $(document).ready(function () {
+        loadProjects();
+        function loadProjects(page = 1) {
+            $.ajax({
+                url: '/admin/projects?page=' + page,
+                method: 'GET',
+                success: function (data) {
+                    $('#projectTableContainer').html(data.table);
+                    $('#paginationContainer').html(data.pagination);
+                },
+                error: function (error) {
+                    console.error('Error loading projects:', error);
+                }
+            });
+        }
+
+        $(document).on('click', '.pagination a', function (e) {
+            e.preventDefault();
+            var page = $(this).attr('href').split('page=')[1];
+            loadProjects(page);
+        });
+    });
     </script>
+
+
 @endsection

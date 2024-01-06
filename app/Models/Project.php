@@ -18,4 +18,9 @@ class Project extends Model
             ->get();
     }
 
+    public function workers()
+    {
+        return $this->hasMany(ProjectWorker::class, 'project_id', 'id');
+    }
+
 }
