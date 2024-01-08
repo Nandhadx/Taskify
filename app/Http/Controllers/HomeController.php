@@ -59,6 +59,28 @@ class HomeController extends Controller
         }
     }
 
+    public function getfilter(Request $request)
+    {
+        return view('filter');
+    }
+    public function getProjectsall(Request $request)
+    {
+        $user = Auth::user();
+        if ($user->type == 'admin') {
+            $tasks = Project::where('user_id', $user->id)->paginate(3);
+            if ($request->ajax()) {
+                $view = view('projects', ['tasks' => $tasks])->render();
+                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
+                return response()->json(['table' => $view, 'pagination' => $pagination]);
+            }
+        } else {
+            Log::warning('Unauthorized access to adminHome', [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+            ]);
+            return abort(403, 'Unauthorized');
+        }
+    }
     public function getProjects(Request $request)
     {
         $user = Auth::user();
@@ -242,6 +264,7 @@ class HomeController extends Controller
         }
     }
 
+
     public function projectSave(Request $request)
     {
         $user = Auth::user();
@@ -275,6 +298,10 @@ class HomeController extends Controller
             $addedFields = implode(', ', $request->input('newfield', []));
             $project->addedfields = $addedFields;
             $project->save();
+            if ($project->status == 1) {
+                $project->project_start_date = now();
+            }
+            $project->update();
             if ($request->hasFile('projectAttachment')) {
                 foreach ($request->file('projectAttachment') as $file) {
                     $fileName = time() . '_' . $file->getClientOriginalName();
@@ -338,7 +365,7 @@ class HomeController extends Controller
         $randomPart = mt_rand(1000, 9999);
         return $prefix . '-' . $datePart . '-' . $randomPart;
     }
-// admin
+    // admin
     public function codeverify(Request $request)
     {
         $user = Auth::user();

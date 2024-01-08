@@ -7,41 +7,26 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HandlerController;
 use App\Http\Controllers\TokenController;
-
-
 Auth::routes();
-// admin
 Route::get('/', [HandlerController::class, 'login'])->name('login.admin');
 Route::post('/signup', [RegisterController::class, 'signup'])->name('signup');
 Route::post('/adminsignin', [RegisterController::class, 'adminsignin'])->name('adminsignin');
-
 Route::get('/get-token-count', 'TokenController@getTokenCount');
 Route::post('/logout-user', 'TokenController@logoutUser');
-
 Route::get('get-token-count', [TokenController::class, 'getTokenCount']);
 Route::get('logout-user', [TokenController::class, 'logoutUser']);
-
 Route::get('logoutall', [TokenController::class, 'logoutall'])->name('logoutall');
-
-// user
-// Route::get('/userlogin', [HandlerController::class, 'userlogin'])->name('login.user');
-// Route::post('/usersignup', [RegisterController::class, 'usersignup'])->name('usersignup');
-
-// visitor
-// Route::get('/visitorlogin', [HandlerController::class, 'adminlogin'])->name('login.visitor');
-// Route::post('/visitorsignup', [RegisterController::class, 'visitorsignup'])->name('visitorsignup');
 Route::middleware(['auth', 'user-access:user'])->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
 });
 Route::middleware(['auth', 'user-access:admin'])->group(function () {
-
     Route::get('/admin/codeverify', [HomeController::class, 'codeverify'])->name('admin.codeverify');
     Route::post('/admin/codeverifypost', [HomeController::class, 'codeverifypost'])->name('admin.codeverifypost');
-
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home');
-
     Route::get('/admin/projects', [HomeController::class, 'getProjects']);
+    Route::get('/admin/projectsall', [HomeController::class, 'getProjectsall']);
 
+    Route::get('/admin/getfilter', [HomeController::class, 'getfilter'])->name('getfilter');
     Route::post('/admin/newfolder', [HomeController::class, 'newfolder'])->name('admin.newfolder');
     Route::post('/admin/newteam', [HomeController::class, 'newteam'])->name('admin.newteam');
     Route::post('/admin/newproject', [HomeController::class, 'newproject'])->name('admin.newproject');

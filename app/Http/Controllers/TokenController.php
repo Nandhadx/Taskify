@@ -9,10 +9,8 @@ class TokenController extends Controller
     public function getTokenCount()
     {
         $tokenCount = PersonalAccess::where('user_id', auth()->user()->id)->count();
-
         return response()->json(['count' => $tokenCount]);
     }
-
     public function logoutUser()
     {
         auth()->logout();

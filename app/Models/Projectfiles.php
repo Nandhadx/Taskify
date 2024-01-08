@@ -16,4 +16,12 @@ class Projectfiles extends Model
     protected $fillable = [
         'project_attachment',
     ];
+
+
+    public static function getAttachmentsByAdminAndProject($adminId, $projectId)
+    {
+        return self::where('admin_id', $adminId)
+            ->where('project_id', $projectId)
+            ->get();
+    }
 }

@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -16,25 +15,21 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
     <style>
         @import url('https://rsms.me/inter/inter.css');
-
         :root {
             --tblr-font-sans-serif: 'Inter Var', -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif;
         }
-
         body {
             font-feature-settings: "cv03", "cv04", "cv11";
         }
-
         .height-tabs {
             min-height: 100vh;
         }
     </style>
 </head>
-
 <body>
     <script src="./dist/js/demo-theme.min.js?1692870487"></script>
     <div class="page">
-        <header class="navbar navbar-expand-md d-print-none">
+        <header class="navbar navbar-expand-md d-print-none" style="background-color: #6F1517 !important;">
             <div class="container-xl">
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu"
                     aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,9 +74,8 @@
                     </div>
                     <div class="d-none d-md-flex">
                         <div class="nav-item dropdown d-none d-md-flex me-3">
-                            <a href="#" class="nav-link px-0" data-bs-toggle="dropdown" tabindex="-1"
+                            <a href="#" class="nav-link px-0 text-white" data-bs-toggle="dropdown" tabindex="-1"
                                 aria-label="Show notifications">
-                                <!-- Download SVG icon from http://tabler-icons.io/i/bell -->
                                 <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                     viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
                                     stroke-linecap="round" stroke-linejoin="round">
@@ -207,7 +201,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="nav-item dropdown">
+                    <div class="nav-item dropdown text-white">
                         <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown"
                             aria-label="Open user menu">
                             <span class="avatar avatar-sm"
@@ -217,7 +211,7 @@
                                 <div class="mt-1 small text-secondary">UI Designer</div>
                             </div>
                         </a>
-                        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                        <div class="dropdown-menu text-white dropdown-menu-end dropdown-menu-arrow" style="background-color: #6F1517;">
                             <a href="{{ route('login') }}" class="dropdown-item"></a>
                             <a href="{{ route('register') }}" class="dropdown-item"></a>
                             <a href="./profile.html" class="dropdown-item">Profile</a>
@@ -248,42 +242,42 @@
     <script src="{{ env('APP.ENV') }}/dist/js/demo.min.js?1692870487" defer></script>
 </body>
 <script>
-    $(document).ready(function() {
-        setInterval(checkTokenCount, 5000);
-    });
+    // $(document).ready(function() {
+    //     setInterval(checkTokenCount, 5000);
+    // });
 
-    function checkTokenCount() {
-        $.ajax({
-            type: "GET",
-            url: "/get-token-count",
-            dataType: "json",
-            success: function(response) {
-                if (response.count > 1) {
-                    console.log("Token count is greater than 1.");
-                } else {
-                    console.log("Token count is 0. Logging out.");
-                    $.ajaxSetup({
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        }
-                    });
-                    $.ajax({
-                        type: "POST",
-                        url: "{{ route('logout') }}",
-                        success: function() {
-                            window.location.href = "{{ route('login.admin') }}";
-                        },
-                        error: function(error) {
-                            console.error("Logout failed", error);
-                        }
-                    });
-                }
-            },
-            error: function(error) {
-                console.error("Error fetching token count", error);
-            }
-        });
-    }
+    // function checkTokenCount() {
+    //     $.ajax({
+    //         type: "GET",
+    //         url: "/get-token-count",
+    //         dataType: "json",
+    //         success: function(response) {
+    //             if (response.count > 1) {
+    //                 console.log("Token count is greater than 1.");
+    //             } else {
+    //                 console.log("Token count is 0. Logging out.");
+    //                 $.ajaxSetup({
+    //                     headers: {
+    //                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    //                     }
+    //                 });
+    //                 $.ajax({
+    //                     type: "POST",
+    //                     url: "{{ route('logout') }}",
+    //                     success: function() {
+    //                         window.location.href = "{{ route('login.admin') }}";
+    //                     },
+    //                     error: function(error) {
+    //                         console.error("Logout failed", error);
+    //                     }
+    //                 });
+    //             }
+    //         },
+    //         error: function(error) {
+    //             console.error("Error fetching token count", error);
+    //         }
+    //     });
+    // }
 </script>
 
 </html>

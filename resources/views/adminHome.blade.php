@@ -58,7 +58,6 @@
                 transform: rotate(360deg);
             }
         }
-
     </style>
     <div class="page-wrapper">
         <div class="page-body">
@@ -69,7 +68,7 @@
                             <span class="">
                                 <div class="input-group mb-2">
                                     <a href="#" class="btn btn-secondary btn-pill w-100" data-bs-toggle="modal"
-                                        data-bs-target="#modal-report">
+                                        data-bs-target="#modal-report" style="background-color: #6F1517">
                                         Add Project
                                     </a>
                                 </div>
@@ -84,7 +83,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-sm-3" style="background-color: white;">
+                    <div class="col-sm-3 p-0">
                         <div class="card">
                             <div class="card-header">
                                 <ul class="nav nav-tabs card-header-tabs nav-fill" data-bs-toggle="tabs" role="tablist">
@@ -122,12 +121,12 @@
                                     </li>
                                 </ul>
                             </div>
-                            <div class="card-body" style="height: 500px; overflow: hidden; overflow-y: scroll;" >
+                            <div class="card-body" style="height: 500px; overflow: hidden; overflow-y: scroll;">
                                 <div class="tab-content">
                                     {{-- Folder --}}
                                     <div class="tab-pane" id="tabs-home-7" role="tabpanel">
-                                        <a href="#" class="btn btn-success mb-2 w-100" data-bs-toggle="modal"
-                                            data-bs-target="#modal-simple">
+                                        <a href="#" class="btn mb-2 w-100 text-white" data-bs-toggle="modal"
+                                            data-bs-target="#modal-simple" style="background-color: #6F1517">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-folder-plus" width="24"
                                                 height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -257,8 +256,8 @@
                                     </div>
                                     {{-- Team --}}
                                     <div class="tab-pane" id="tabs-profile-7" role="tabpanel">
-                                        <a href="#" class="btn btn btn-success mb-2 w-100" data-bs-toggle="modal"
-                                            data-bs-target="#modal-team-simple">
+                                        <a href="#" class="btn btn  mb-2 w-100 text-white" data-bs-toggle="modal"
+                                            data-bs-target="#modal-team-simple" style="background-color: #6F1517">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-user-plus" width="24"
                                                 height="24" viewBox="0 0 24 24" stroke-width="2"
@@ -408,38 +407,36 @@
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="card">
+                        <div class="card mt-5">
                             <div class="card-header">
-                                <h3 class="card-title">Projects</h3>
-                            </div>
-                            <div class="card-body hide-mobile border-bottom py-3">
-                                <div class="d-flex">
-                                    <div class="ms-2 d-inline-block">
-                                        <select class="form-control" name="year">
-                                            <option value="">Year</option>
-                                            @for ($year = date("Y"); $year >= 2020; $year--)
-                                                <option value="{{ $year }}">{{ $year }}</option>
-                                            @endfor
-                                        </select>
-                                    </div>
-                                    <div class="ms-2 d-inline-block">
-                                        <select class="form-control" name="month">
-                                            <option value="">This Month</option>
-                                            @for ($month = 1; $month <= 12; $month++)
-                                                <option value="{{ $month }}">{{ date("F", mktime(0, 0, 0, $month, 1)) }}</option>
-                                            @endfor
-                                        </select>
-                                    </div>
-                                    <div class="ms-auto text-secondary">
-                                        Project Code:
-                                        <div class="ms-2 d-inline-block">
-                                            <input type="text" class="form-control form-control-rounded"
-                                                aria-label="Search invoice">
-                                        </div>
-                                    </div>
+                                <h3 class="card-title">Project</h3>
+                                <div class="card-actions">
+                                    <a href="#" class="btn chat-page text-white" style="background-color: #6F1517">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            class="icon icon-tabler icon-tabler-messages" width="24" height="24"
+                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                            stroke-linecap="round" stroke-linejoin="round">
+                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                            <path
+                                                d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
+                                            <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
+                                        </svg>
+                                        Chat Now
+                                    </a>
+                                    <a href="{{ route('getfilter') }}" class="btn text-white" style="background-color: #6F1517">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            class="icon icon-tabler icon-tabler-clear-all" width="24" height="24"
+                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                            stroke-linecap="round" stroke-linejoin="round">
+                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                            <path d="M8 6h12" />
+                                            <path d="M6 12h12" />
+                                            <path d="M4 18h12" />
+                                        </svg>
+                                        See All
+                                    </a>
                                 </div>
                             </div>
-                            <button class="btn chat-page btn-success">Chat Now</button>
                             <div class="table-responsive" id="projectTableContainer">
                             </div>
                             <div class="card-footer d-flex align-items-center" id="paginationContainer">
@@ -509,7 +506,7 @@
                         <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
                             Cancel
                         </button>
-                        <button type="button" class="btn btn-danger" id="saveFolderBtn">Save Folder</button>
+                        <button type="button" class="btn text-white" style="background-color: #6F1517" id="saveFolderBtn">Save Folder</button>
                     </div>
                 </div>
             </form>
@@ -530,7 +527,7 @@
                         <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
                             Cancel
                         </button>
-                        <button type="button" class="btn btn-danger" id="saveteamBtn">Save Team</button>
+                        <button type="button" class="btn text-white"style="background-color: #6F1517" id="saveteamBtn">Save Team</button>
                     </div>
                 </div>
             </form>
@@ -555,10 +552,10 @@
                         @csrf
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-link text-white me-auto" style="background-color: #6F1517" data-bs-dismiss="modal">
                             Cancel
                         </button>
-                        <button type="button" class="btn btn-danger" id="saveprojectBtn">Save Team</button>
+                        <button type="button" class="btn text-white"  style="background-color: #6F1517" id="saveprojectBtn">Save Team</button>
                     </div>
                 </div>
             </form>
@@ -582,10 +579,10 @@
                         @csrf
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-link text-white me-auto" style="background-color: #6F1517" data-bs-dismiss="modal">
                             Cancel
                         </button>
-                        <button type="button" class="btn btn-danger" id="saveprojectBtn2">Save User as Team</button>
+                        <button type="button" class="btn text-white" style="background-color: #6F1517" id="saveprojectBtn2">Save User as Team</button>
                     </div>
                 </div>
             </form>
@@ -814,6 +811,7 @@
                     loadChatPage();
                 }
             });
+
             function loadChatPage() {
                 $.ajax({
                     url: '/admin/chat',
@@ -1283,29 +1281,28 @@
 
 
 
-        $(document).ready(function () {
-        loadProjects();
-        function loadProjects(page = 1) {
-            $.ajax({
-                url: '/admin/projects?page=' + page,
-                method: 'GET',
-                success: function (data) {
-                    $('#projectTableContainer').html(data.table);
-                    $('#paginationContainer').html(data.pagination);
-                },
-                error: function (error) {
-                    console.error('Error loading projects:', error);
-                }
+        $(document).ready(function() {
+            loadProjects();
+
+            function loadProjects(page = 1) {
+                $.ajax({
+                    url: '/admin/projects?page=' + page,
+                    method: 'GET',
+                    success: function(data) {
+                        $('#projectTableContainer').html(data.table);
+                        $('#paginationContainer').html(data.pagination);
+                    },
+                    error: function(error) {
+                        console.error('Error loading projects:', error);
+                    }
+                });
+            }
+
+            $(document).on('click', '.pagination a', function(e) {
+                e.preventDefault();
+                var page = $(this).attr('href').split('page=')[1];
+                loadProjects(page);
             });
-        }
-
-        $(document).on('click', '.pagination a', function (e) {
-            e.preventDefault();
-            var page = $(this).attr('href').split('page=')[1];
-            loadProjects(page);
         });
-    });
     </script>
-
-
 @endsection

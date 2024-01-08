@@ -5257,8 +5257,9 @@ textarea.form-control-lg {
 }
 
 .card-header-tabs .nav-link.active {
-    background-color: var(--tblr-card-bg);
-    border-bottom-color: var(--tblr-card-bg)
+    background-color: #6F1517;
+    border-bottom-color: white;
+    color: #fff;
 }
 
 .card-header-pills {

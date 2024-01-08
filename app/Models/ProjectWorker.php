@@ -14,7 +14,7 @@ class ProjectWorker extends Model
 
     public function workers($projectid, $adminid)
     {
-        return self::select('user_id')
+        return self::select('user_id','Accept')
             ->where('project_id', $projectid)
             ->where('admin_id', $adminid)
             ->get();
