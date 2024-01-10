@@ -106,9 +106,38 @@ class RegisterController extends Controller
             Log::error('Error in adminsignin: ' . $e->getMessage());
         }
     }
-    function generateToken($length = 32) {
+    function generateToken($length = 32)
+    {
         return bin2hex(random_bytes($length));
     }
+
+
+    protected function workersignin(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        try {
+            $worker_code = $this->generateRandomCode();
+            $user = User::where('email', $request->input('email'))->first();
+            Log::error('User: ' . $user);
+            if ($user) {
+                $user->register_code = $worker_code;
+                $user->update();
+                // Mail::to($user->email)->send(new Workerlogin($user->email, $worker_code ));
+                if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
+                    Log::error('reachedaftersuth');
+                    if (auth()->user()->type == 'user') {
+                        return redirect()->route('user.workercodeverify');
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Error in workersignin: ' . $e->getMessage());
+        }
+    }
+
 
     protected function generateRandomCode()
     {

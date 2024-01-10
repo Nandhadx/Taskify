@@ -397,7 +397,36 @@ class HomeController extends Controller
         }
 
     }
+    public function workercodeverify(Request $request)
+    {
+        $user = Auth::user();
+        return view('workermail', ['user' => $user]);
+    }
 
+    public function workercodeverifypost(Request $request)
+    {
+        $user = Auth::user();
+        try {
+            $request->validate([
+                'code1' => 'required|digits:1',
+                'code2' => 'required|digits:1',
+                'code3' => 'required|digits:1',
+                'code4' => 'required|digits:1',
+            ]);
+            $enteredCode = $request->input('code1') .
+                $request->input('code2') .
+                $request->input('code3') .
+                $request->input('code4');
+            $userCode = $user->register_code;
+            if ($enteredCode == $userCode) {
+                return redirect('/home');
+            } else {
+                return redirect()->back()->with('error', 'Incorrect verification code');
+            }
+        } catch (\Exception $e) {
+            Log::error('Database error:', ['error' => $e->getMessage()]);
+        }
+    }
 
 
 }

@@ -16,8 +16,14 @@ Route::post('/logout-user', 'TokenController@logoutUser');
 Route::get('get-token-count', [TokenController::class, 'getTokenCount']);
 Route::get('logout-user', [TokenController::class, 'logoutUser']);
 Route::get('logoutall', [TokenController::class, 'logoutall'])->name('logoutall');
+
+Route::get('/workerlogin', [HandlerController::class, 'workerlogin'])->name('workerlogin.user');
+Route::post('/workersignin', [RegisterController::class, 'workersignin'])->name('workersignin');
+
 Route::middleware(['auth', 'user-access:user'])->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
+    Route::get('/user/workercodeverify', [HomeController::class, 'workercodeverify'])->name('user.workercodeverify');
+    Route::post('/user/workercodeverifypost', [HomeController::class, 'workercodeverifypost'])->name('user.workercodeverifypost');
 });
 Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/admin/codeverify', [HomeController::class, 'codeverify'])->name('admin.codeverify');

@@ -10,4 +10,8 @@ class HandlerController extends Controller
     {
         return view('login');
     }
+    public function workerlogin()
+    {
+        return view('workerlogin');
+    }
 }

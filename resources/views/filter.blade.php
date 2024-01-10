@@ -1,5 +1,16 @@
 @extends('layouts.afterlogin')
 @section('content')
+    <style>
+        .centwo {
+            display: flex;
+            justify-content: center;
+        }
+
+        .centhre {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
     <div class="container">
         <div class="row">
             <div class="col-md-12">
@@ -12,7 +23,8 @@
                                     <input type="text" class="form-control" placeholder="Project Code">
                                 </div>
                                 <div class="col-auto">
-                                    <a href="#" class="btn btn-icon text-white" aria-label="Button" style="background-color: #6F1517;">
+                                    <a href="#" class="btn btn-icon text-white" aria-label="Button"
+                                        style="background-color: #6F1517;">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                             viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
                                             stroke-linecap="round" stroke-linejoin="round">
@@ -43,7 +55,8 @@
                                 </svg>
                                 Filter
                             </a>
-                            <a href="{{ route('getfilter') }}" class="btn chat-page text-white" style="background-color: #6F1517;">
+                            <a href="{{ route('getfilter') }}" class="btn chat-page text-white"
+                                style="background-color: #6F1517;">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-repeat"
                                     width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
                                     fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -55,47 +68,137 @@
                             </a>
                         </div>
                     </div>
-                    <div class="card-body text-white" id="filterCardBody" style="display: none; background-color: #6F1517;">
+                    <div class="card-body text-black" id="filterCardBody" style="display: none; background-color: ;">
                         <form action="">
-                            <div class="row">
+                            <div class="cenone row mb-3">
                                 <div class="col-3">
-                                    <div class="mb-3">
-                                        <div class="form-label">Project Status</div>
-                                        <select class="form-select">
-                                            <option value="1">One</option>
-                                            <option value="2">Two</option>
-                                            <option value="3">Three</option>
-                                        </select>
+                                    <div class="mb-2">
+                                        <label class="form-check">
+                                            <input type="checkbox" class="form-check-input"
+                                                style="background-color: #6F1517;">
+                                            <span class="form-check-label">All</span>
+                                        </label>
                                     </div>
                                 </div>
                                 <div class="col-3">
-                                    <div class="mb-3">
-                                        <div class="form-label">Select Folder</div>
-                                        <select class="form-select">
-                                            <option value="1">One</option>
-                                            <option value="2">Two</option>
-                                            <option value="3">Three</option>
-                                        </select>
+                                    <div class="mb-2">
+                                        <label class="form-check">
+                                            <input type="checkbox" class="form-check-input"
+                                                style="background-color: #6F1517;">
+                                            <span class="form-check-label">Project Completed</span>
+                                        </label>
                                     </div>
                                 </div>
                                 <div class="col-3">
-                                    <div class="mb-3">
-                                        <div class="form-label">Select Team</div>
-                                        <select class="form-select">
-                                            <option value="1">One</option>
-                                            <option value="2">Two</option>
-                                            <option value="3">Three</option>
-                                        </select>
+                                    <div class="mb-2">
+                                        <label class="form-check">
+                                            <input type="checkbox" class="form-check-input"
+                                                style="background-color: #6F1517;">
+                                            <span class="form-check-label">Project Hold</span>
+                                        </label>
                                     </div>
                                 </div>
                                 <div class="col-3">
-                                    <div class="mb-3">
-                                        <div class="form-label">Select</div>
-                                        <input type="text" class="form-control" placeholder="Project Code">
+                                    <div class="mb-2">
+                                        <label class="form-check">
+                                            <input type="checkbox" class="form-check-input"
+                                                style="background-color: #6F1517;">
+                                            <span class="form-check-label">Project Going on</span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
+
+                            <div class="centwo row mb-8">
+                                <div class="col-2">
+                                    <div class="mb-3">
+                                        <td>
+                                            <select class="form-select">
+                                                <option value="EQUALS" selected="">Today</option>
+                                                <option value="NOT_EQUALS">Not equals</option>
+                                                <option value="HAS_KEY">Has key</option>
+                                                <option value="NOT_HAS_KEY">Not has key</option>
+                                                <option value="HAS_VALUE">Has value</option>
+                                                <option value="NOT_HAS_VALUE">Not has value</option>
+                                                <option value="IS_EMPTY">Is empty</option>
+                                                <option value="NOT_EMPTY">Is not empty</option>
+                                                <option value="GREATER_THAN">Greater than</option>
+                                                <option value="LESS_THAN">Less than</option>
+                                            </select>
+                                        </td>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                    <div class="mb-3">
+                                        <td>
+                                            <select class="form-select">
+                                                <option value="EQUALS" selected="">This Week</option>
+                                                <option value="NOT_EQUALS">Not equals</option>
+                                                <option value="HAS_KEY">Has key</option>
+                                                <option value="NOT_HAS_KEY">Not has key</option>
+                                                <option value="HAS_VALUE">Has value</option>
+                                                <option value="NOT_HAS_VALUE">Not has value</option>
+                                                <option value="IS_EMPTY">Is empty</option>
+                                                <option value="NOT_EMPTY">Is not empty</option>
+                                                <option value="GREATER_THAN">Greater than</option>
+                                                <option value="LESS_THAN">Less than</option>
+                                            </select>
+                                        </td>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                    <div class="mb-3">
+                                        <td>
+                                            <select class="form-select">
+                                                <option value="EQUALS" selected="">This Month</option>
+                                                <option value="NOT_EQUALS">Not equals</option>
+                                                <option value="HAS_KEY">Has key</option>
+                                                <option value="NOT_HAS_KEY">Not has key</option>
+                                                <option value="HAS_VALUE">Has value</option>
+                                                <option value="NOT_HAS_VALUE">Not has value</option>
+                                                <option value="IS_EMPTY">Is empty</option>
+                                                <option value="NOT_EMPTY">Is not empty</option>
+                                                <option value="GREATER_THAN">Greater than</option>
+                                                <option value="LESS_THAN">Less than</option>
+                                            </select>
+                                        </td>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                    <div class="mb-3">
+                                        <select class="form-select">
+                                            <option value="EQUALS" selected="">Folder</option>
+                                            <option value="NOT_EQUALS">Not equals</option>
+                                            <option value="HAS_KEY">Has key</option>
+                                            <option value="NOT_HAS_KEY">Not has key</option>
+                                            <option value="HAS_VALUE">Has value</option>
+                                            <option value="NOT_HAS_VALUE">Not has value</option>
+                                            <option value="IS_EMPTY">Is empty</option>
+                                            <option value="NOT_EMPTY">Is not empty</option>
+                                            <option value="GREATER_THAN">Greater than</option>
+                                            <option value="LESS_THAN">Less than</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                    <div class="mb-3">
+                                        <select class="form-select">
+                                            <option value="EQUALS" selected="">Team</option>
+                                            <option value="NOT_EQUALS">Not equals</option>
+                                            <option value="HAS_KEY">Has key</option>
+                                            <option value="NOT_HAS_KEY">Not has key</option>
+                                            <option value="HAS_VALUE">Has value</option>
+                                            <option value="NOT_HAS_VALUE">Not has value</option>
+                                            <option value="IS_EMPTY">Is empty</option>
+                                            <option value="NOT_EMPTY">Is not empty</option>
+                                            <option value="GREATER_THAN">Greater than</option>
+                                            <option value="LESS_THAN">Less than</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="centhre row mb-3">
                                 <div class="col-3">
                                     <div class="form-label">From Select</div>
                                     <input type="Date" class="form-control" placeholder="Project Code">
@@ -105,8 +208,20 @@
                                     <input type="Date" class="form-control" placeholder="Project Code">
                                 </div>
                             </div>
+
+                            <div class="centhre row">
+                                <div class="last col-2 justify-content-md-center">
+                                    <div class="mb-3">
+                                        <a href="#" class="btn text-white w-100 rounded rounded-pill"
+                                            style="background-color: #6F1517;">
+                                            Reset
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
                         </form>
                     </div>
+
                 </div>
                 <div class="p-4" id="projectTableContainer">
                 </div>
