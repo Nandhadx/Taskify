@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('content')
-<div class="container container-tight my-0 px-lg-15">
+<div class="container container-tight my-8 px-lg-15">
     <h2 class="h3 text-center mb-3" style="font-size: 27px;">
-        Log in
+        Workers Login
     </h2>
     <form action="{{route('workersignin')}}" method="post" novalidate="">
         <div class="mb-3">

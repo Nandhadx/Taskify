@@ -148,9 +148,9 @@
                         @if ($task->status == 0)
                             On Hold
                         @elseif ($task->status == 1)
-                            <h1>Started</h1>
+                           OnGoing
                         @else
-                            OnGoing
+                            Completed
                         @endif
                     </td>
                 </tr>

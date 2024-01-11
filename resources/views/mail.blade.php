@@ -2,7 +2,6 @@
 @section('content')
 <div class="container container-tight my-5 px-lg-15 rounded">
     <form class="code" action="{{route('admin.codeverifypost')}}" method="POST" autocomplete="off" novalidate="">
-        <h2 class="text-center mb-4">Authenticate Your Account</h2>
         <p class="my-4 text-center" style="font-size: 27px;">
             Welcome, {{$user->name}}. Please check your email and enter the verification code.
         </p>
@@ -30,7 +29,7 @@
             </div>
 
             <div class="form-footer mt-3">
-                <input type="submit" class="btn btn-primary w-100" style="height: 50px;" value="Next">
+                <input type="submit" class="btn btn-primary w-100" style="height: 50px; background-color: #6F1517;" value="Next" >
             </div>
         </div>
         <div class="my-4 text-center">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('content')
-<div class="container container-tight my-0 px-lg-15">
+<div class="container container-tight my-5 px-lg-15">
     <h2 class="h3 text-center mb-3" style="font-size: 27px;">
         Create a free new account
     </h2>
@@ -38,7 +38,7 @@
         </div>
 
         <div class="form-check">
-            <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked" checked>
+            <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked" checked style="background-color: #6F1517;">
             <label class="form-check-label" for="flexCheckChecked">
                 <div class="text mb-4">
                     <span>Next also means agree to our <a href="your_privacy_policy_url">Privacy Policy</a> &amp; <a href="your_terms_of_use_url">Terms of Use</a></span>
@@ -46,7 +46,7 @@
             </label>
         </div>
         <div class="form-footer">
-            <input type="submit" value="Next" class="btn btn-primary w-100" style="height: 50px;">
+            <input type="submit" value="Next" class="btn btn-primary w-100" style="height: 50px; background-color: #6F1517;">
             @csrf
         </div>
     </form>
@@ -68,8 +68,19 @@
         </div>
 
         <div class="form-footer mb-3">
-            <input type="submit" value="Next" class="btn btn-primary w-100" style="height: 50px;">
+            <input type="submit" value="Next" class="btn btn-primary w-100" style="height: 50px; background-color: #6F1517;">
             @csrf
-        </div></form>
+        </div>
+    </form>
 
-@endsection
+    <div class="btn-list flex-nowrap">
+        <a href="{{route('login.visitor')}}" class="btn btn-primary w-100 rounded rounded-pill" style="background-color: #6F1517;">
+            Visitor/Guest Login
+        </a>
+        <span class="mx-1 my-2">&amp;</span> <!-- & symbol -->
+        <a href="{{route('workerlogin.user')}}" class="btn btn-primary w-100 rounded rounded-pill" style="background-color: #6F1517;">
+            Workers/Team/People Login
+        </a>
+    </div>
+
+    @endsection
