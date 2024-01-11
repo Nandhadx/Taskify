@@ -41,9 +41,13 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home');
     Route::get('/admin/projects', [HomeController::class, 'getProjects']);
     Route::get('/admin/projectsall', [HomeController::class, 'getProjectsall']);
+    Route::get('/admin/projectcomplete', [HomeController::class, 'projectcomplete']);
+
 
     Route::get('/admin/showStatusCounts', [HomeController::class, 'showStatusCounts'])->name('admin.showStatusCounts');
     
+    Route::get('/admin/search', [HomeController::class, 'search'])->name('admin.search');
+
     Route::get('/admin/getfilter', [HomeController::class, 'getfilter'])->name('getfilter');
     Route::post('/admin/newfolder', [HomeController::class, 'newfolder'])->name('admin.newfolder');
     Route::post('/admin/newteam', [HomeController::class, 'newteam'])->name('admin.newteam');
