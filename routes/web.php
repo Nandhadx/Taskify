@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HandlerController;
 use App\Http\Controllers\TokenController;
+use App\Http\Controllers\MessageController;
+
 
 Auth::routes();
 Route::get('/', [HandlerController::class, 'login'])->name('login.admin');
@@ -35,15 +37,17 @@ Route::middleware(['auth', 'user-access:user'])->group(function () {
 
 
 Route::middleware(['auth', 'user-access:admin'])->group(function () {
+
+
+    Route::get('/chathome', [MessageController::class, 'index'])->name('indexchat');
+    Route::post('/send', [MessageController::class, 'sendMessage'])->name('sendMessage');
     Route::get('/admin/codeverify', [HomeController::class, 'codeverify'])->name('admin.codeverify');
     Route::post('/admin/codeverifypost', [HomeController::class, 'codeverifypost'])->name('admin.codeverifypost');
-
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home');
     Route::get('/admin/projects', [HomeController::class, 'getProjects']);
     Route::get('/admin/projectsall', [HomeController::class, 'getProjectsall']);
-
     Route::get('/admin/showStatusCounts', [HomeController::class, 'showStatusCounts'])->name('admin.showStatusCounts');
-    
+
     Route::get('/admin/getfilter', [HomeController::class, 'getfilter'])->name('getfilter');
     Route::post('/admin/newfolder', [HomeController::class, 'newfolder'])->name('admin.newfolder');
     Route::post('/admin/newteam', [HomeController::class, 'newteam'])->name('admin.newteam');
@@ -53,6 +57,7 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::post('/admin/projectsave', [HomeController::class, 'projectsave'])->name('admin.projectsave');
     Route::get('/admin/get-project-details/{projectId}', [HomeController::class, 'getProjectDetails'])->name('admin.getProjectDetails');
     Route::get('/admin/chat/', [HomeController::class, 'chat'])->name('admin.chat');
+    Route::get('/admin/chat/{id}', [HomeController::class, 'chat'])->name('admin.chat');
 });
 
 Route::middleware(['auth', 'user-access:manager'])->group(function () {
@@ -61,3 +66,6 @@ Route::middleware(['auth', 'user-access:manager'])->group(function () {
 
     Route::get('/manager/home', [HomeController::class, 'managerHome'])->name('manager.home');
 });
+
+
+

@@ -85,7 +85,7 @@ class HomeController extends Controller
             $tasks = Project::where('user_id', $user->id)->paginate(3);
             if ($request->ajax()) {
                 $view = view('projects', ['tasks' => $tasks])->render();
-                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();  
+                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
                 return response()->json(['table' => $view, 'pagination' => $pagination]);
             }
         } else {
@@ -119,9 +119,11 @@ class HomeController extends Controller
     {
         return view('managerHome');
     }
-    public function chat()
+    public function chat(Request $request, $id)
     {
-        return view('chat');
+        return view('chat', [
+            'id' => $id,
+        ]);
     }
     public function newfolder(Request $request)
     {
