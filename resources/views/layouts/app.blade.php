@@ -45,9 +45,6 @@
             <a class="navbar-brand" href="#">
                 <img src="http://127.0.0.1:8000/dist/TEAMLITY FINAL LOGO-01.png" class="hello" alt="" height="50">
             </a>
-            <div class="text-center mx-right">
-                Don't have an account yet? <a href="./sign-up.html" tabindex="-1" class="">Sign up</a>
-            </div>
         </div>
     </header>
     <script src="./dist/js/demo-theme.min.js?1692870487"></script>

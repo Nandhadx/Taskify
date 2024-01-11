@@ -40,6 +40,7 @@ class HomeController extends Controller
             $comprojects = Project::where('user_id', $user->id)->where('status', 2)->count();
             $ongoings = Project::where('user_id', $user->id)->where('status', 1)->count();
             $onholds = Project::where('user_id', $user->id)->where('status', 0)->count();
+            // $searchs = Project::where('project_code', 'like', '%' . $search. '%')->get();
             $folders = Folder::where('user_id', $user->id)->get();
             $teams = Team::where('admin_team_id', $user->id)->get();
             Log::info('Admin user accessing adminHome', [
@@ -53,8 +54,9 @@ class HomeController extends Controller
                 'tasks' => $tasks,
                 'personproject' => $personproject,
                 'comprojects' => $comprojects,
-                'ongoings'=> $ongoings,
-                'onholds'=> $onholds,
+                'ongoings' => $ongoings,
+                'onholds' => $onholds,
+                // 'searchs'=> $searchs,
             ]);
         } else {
             Log::warning('Unauthorized access to adminHome', [
@@ -65,13 +67,15 @@ class HomeController extends Controller
         }
     }
 
-    public function showStatusCounts()
-    {
-        // $countdisplays = Project::groupBy('status')
-        //     ->selectRaw('status, count(*) as count')
-        //     ->get();
 
-        // return view('status_counts', ['countdisplay' => $countdisplays]);
+
+    public function search(Request $request)
+    {
+        $search = $request['search'] ?? "";
+
+        if ($search != "") {
+        } else {
+        }
     }
 
     public function getfilter(Request $request)
@@ -96,6 +100,42 @@ class HomeController extends Controller
             return abort(403, 'Unauthorized');
         }
     }
+    public function projectcomplete(Request $request)
+    {
+        $user = Auth::user();
+        if ($user->type == 'admin') {
+            $query = Project::where('user_id', $user->id);
+
+            // Check for the presence of filters and apply them
+            if ($request->filled('completed')) {
+                $query->where('status', 2);
+            }
+
+            if ($request->filled('hold')) {
+                $query->where('status', 0); // Adjust status code for Project Hold
+            }
+
+            if ($request->filled('going')) {
+                $query->where('status', 1); // Adjust status code for Project Going On
+            }
+
+            $tasks = $query->paginate(3);
+
+            if ($request->ajax()) {
+                $view = view('projects', ['tasks' => $tasks])->render();
+                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
+
+                return response()->json(['table' => $view, 'pagination' => $pagination]);
+            }
+        } else {
+            Log::warning('Unauthorized access to adminHome', [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+            ]);
+            return abort(403, 'Unauthorized');
+        }
+    }
+
     public function getProjects(Request $request)
     {
         $user = Auth::user();
