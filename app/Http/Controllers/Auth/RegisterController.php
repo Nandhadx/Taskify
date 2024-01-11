@@ -119,17 +119,25 @@ class RegisterController extends Controller
         ]);
 
         try {
-            $worker_code = $this->generateRandomCode();
+            $register_code = $this->generateRandomCode();
             $user = User::where('email', $request->input('email'))->first();
             Log::error('User: ' . $user);
             if ($user) {
-                $user->register_code = $worker_code;
+                $user->register_code = $register_code;
                 $user->update();
-                // Mail::to($user->email)->send(new Workerlogin($user->email, $worker_code ));
+                Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
                 if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
+                    $user->register_code = $register_code;
                     Log::error('reachedaftersuth');
+                    $token = $this->generateToken();
+                    $PersonalAccess = new PersonalAccess;
+                    $PersonalAccess->user_id = $user->id;
+                    $PersonalAccess->token = $token;
+                    $PersonalAccess->save();
                     if (auth()->user()->type == 'user') {
                         return redirect()->route('user.workercodeverify');
+                    } else {
+                        return redirect()->route('home');
                     }
                 }
             }
@@ -138,11 +146,43 @@ class RegisterController extends Controller
         }
     }
 
+    protected function visitorsignup(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        try {
+            $register_code = $this->generateRandomCode();
+            $user = User::where('email', $request->input('email'))->first();
+            Log::error('User: ' . $user);
+            if ($user) {
+                $user->register_code = $register_code;
+                $user->update();
+                Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
+                if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
+                    $user->register_code = $register_code;
+                    Log::error('reachedaftersuth');
+                    $token = $this->generateToken();
+                    $PersonalAccess = new PersonalAccess;
+                    $PersonalAccess->user_id = $user->id;
+                    $PersonalAccess->token = $token;
+                    $PersonalAccess->save();
+                    if (auth()->user()->type == 'manager') {
+                        return redirect()->route('login.visitor');
+                    } else {
+                        return redirect()->route('home');
+                    }
+                }
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error in Visitorsignin: ' . $e->getMessage());
+        }
+    }
 
     protected function generateRandomCode()
     {
         return rand(1000, 9999);
     }
-
-
 }

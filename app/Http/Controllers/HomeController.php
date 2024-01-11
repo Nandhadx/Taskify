@@ -37,6 +37,9 @@ class HomeController extends Controller
             $users = User::where('added_by', $user->id)->get();
             $tasks = Project::where('user_id', $user->id)->paginate(10);
             $personproject = Project::where('user_id', $user->id)->get();
+            $comprojects = Project::where('user_id', $user->id)->where('status', 2)->count();
+            $ongoings = Project::where('user_id', $user->id)->where('status', 1)->count();
+            $onholds = Project::where('user_id', $user->id)->where('status', 0)->count();
             $folders = Folder::where('user_id', $user->id)->get();
             $teams = Team::where('admin_team_id', $user->id)->get();
             Log::info('Admin user accessing adminHome', [
@@ -49,6 +52,9 @@ class HomeController extends Controller
                 'users' => $users,
                 'tasks' => $tasks,
                 'personproject' => $personproject,
+                'comprojects' => $comprojects,
+                'ongoings'=> $ongoings,
+                'onholds'=> $onholds,
             ]);
         } else {
             Log::warning('Unauthorized access to adminHome', [
@@ -57,6 +63,15 @@ class HomeController extends Controller
             ]);
             return abort(403, 'Unauthorized');
         }
+    }
+
+    public function showStatusCounts()
+    {
+        // $countdisplays = Project::groupBy('status')
+        //     ->selectRaw('status, count(*) as count')
+        //     ->get();
+
+        // return view('status_counts', ['countdisplay' => $countdisplays]);
     }
 
     public function getfilter(Request $request)
@@ -70,7 +85,7 @@ class HomeController extends Controller
             $tasks = Project::where('user_id', $user->id)->paginate(3);
             if ($request->ajax()) {
                 $view = view('projects', ['tasks' => $tasks])->render();
-                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
+                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();  
                 return response()->json(['table' => $view, 'pagination' => $pagination]);
             }
         } else {
@@ -177,6 +192,43 @@ class HomeController extends Controller
             ], 500);
         }
     }
+
+    public function newpeople(Request $request)
+    {
+        $user = Auth::user();
+
+        try {
+            $request->validate([
+                'teamName' => 'required|string|max:255',
+            ]);
+            $folder = new Team();
+            $folder->name = $request->input('teamName');
+            $folder->admin_team_id = $user->id;
+            $folder->save();
+            return response()->json([
+                'success' => true,
+                'message' => 'Team saved successfully',
+                'errors' => [],
+            ]);
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            Log::error('Validation failed: ' . json_encode($errors));
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $errors,
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('An error occurred: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while saving the folder.',
+                'errors' => [],
+            ], 500);
+        }
+    }
+
+
     public function getProjectDetails($projectId)
     {
         try {
@@ -324,7 +376,7 @@ class HomeController extends Controller
                 $worker->phone = $request->input('workerPhone')[$i];
                 $worker->type = 0;
                 $worker->added_by = $user->id;
-                $worker->password = bcrypt($request->input('workerPhone')[$i]);
+                $worker->password = bcrypt($request->input('workerName')[$i]);
                 $worker->save();
                 Mail::to($worker->email)->send(new ProjectInvitation($worker->name, $project->project_code));
                 $projectWorker = new ProjectWorker();
@@ -370,7 +422,6 @@ class HomeController extends Controller
     {
         $user = Auth::user();
         return view('mail', ['user' => $user]);
-
     }
     public function codeverifypost(Request $request)
     {
@@ -395,7 +446,6 @@ class HomeController extends Controller
         } catch (\Exception $e) {
             Log::error('Database error:', ['error' => $e->getMessage()]);
         }
-
     }
     public function workercodeverify(Request $request)
     {
@@ -427,6 +477,4 @@ class HomeController extends Controller
             Log::error('Database error:', ['error' => $e->getMessage()]);
         }
     }
-
-
 }
