@@ -1,6 +1,15 @@
 @extends('layouts.afterlogin')
 @section('content')
 <style>
+    .firstclass {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .just {
+        padding-left: 50px;
+    }
+
     .centwo {
         display: flex;
         justify-content: center;
@@ -9,10 +18,6 @@
     .centhre {
         display: flex;
         justify-content: center;
-    }
-
-    span .just {
-        justify-content: end;
     }
 </style>
 <div class="container">
@@ -65,7 +70,7 @@
                 </div>
                 <div class="card-body text-black" id="filterCardBody" style="display: none;">
                     <form action="">
-                        <div class="cenone row mb-5">
+                        <div class="firstclass row mb-5">
                             <div class="col-4">
                                 <div class="mb-2">
                                     <div class="mb-3">
@@ -82,17 +87,16 @@
                             </div>
                             <div class="col-4 just">
                                 <div class="mb-2">
-                                    <form action="" method="get" novalidate="">
-                                        <div class="input-icon">
-                                            <span class="input-icon-addon">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path>
-                                                    <path d="M21 21l-6 -6"></path>
-                                                </svg>
-                                            </span>
-                                            <input type="search" name="search" value="" class="just form-control w-50" placeholder="Project Code" aria-label="Search">
-                                        </div>
+                                    <div class="input-icon">
+                                        <span class="input-icon-addon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path>
+                                                <path d="M21 21l-6 -6"></path>
+                                            </svg>
+                                        </span>
+                                        <input type="text" value="" class="form-control" placeholder="Search…" aria-label="Search in website">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -241,6 +245,7 @@
                                 </div>
                             </div>
                         </div>
+
                     </form>
                 </div>
 
@@ -268,21 +273,19 @@
         </div>
     </div>
 </div>
+
 <script>
     $(document).ready(function() {
-
         loadProjects();
-
         $('#filterBtn').on('click', function() {
             $('#filterCardBody').toggle();
         });
         $('#pcom, #phold, #pgoing').on('click', function() {
-        var completed = $(this).prop('checked');
-        loadProjects(1, completed);
-        
-        $('#filterCardBody').hide();
-    });
+            var completed = $(this).prop('checked');
+            loadProjects(1, completed);
 
+            $('#filterCardBody').hide();
+        });
         function loadProjects(page = 1) {
             $.ajax({
                 url: '/admin/projectsall?page=' + page,
@@ -304,44 +307,38 @@
         });
     });
 
-
-$(document).ready(function() {
-    loadProjects();
-
-   // Handle the click event for all checkboxes
-   $('.form-check-input').on('click', function() {
-        loadProjects(1);
-    });
-
-    function loadProjects(page = 1) {
-        // Collect the states of all checkboxes
-        var completed = $('#pcom').prop('checked') ? 'completed' : '';
-        var hold = $('#phold').prop('checked') ? 'hold' : '';
-        var going = $('#pgoing').prop('checked') ? 'going' : '';
-
-        $.ajax({
-            url: '/admin/projectcomplete?page=' + page,
-            method: 'GET',
-            data: {
-                completed: completed,
-                hold: hold,
-                going: going
-            },
-            success: function(data) {
-                $('#projectTableContainer').html(data.table);
-                $('#paginationContainer').html(data.pagination);
-            },
-            error: function(error) {
-                console.error('Error loading projects:', error);
-            }
+    $(document).ready(function() {
+        loadProjects();
+        $('.form-check-input').on('click', function() {
+            loadProjects(1);
         });
-    }
+        function loadProjects(page = 1) {
+            var completed = $('#pcom').prop('checked') ? 'completed' : '';
+            var hold = $('#phold').prop('checked') ? 'hold' : '';
+            var going = $('#pgoing').prop('checked') ? 'going' : '';
 
-    $(document).on('click', '.pagination a', function(e) {
-        e.preventDefault();
-        var page = $(this).attr('href').split('page=')[1];
-        loadProjects(page);
+            $.ajax({
+                url: '/admin/projectcomplete?page=' + page,
+                method: 'GET',
+                data: {
+                    completed: completed,
+                    hold: hold,
+                    going: going
+                },
+                success: function(data) {
+                    $('#projectTableContainer').html(data.table);
+                    $('#paginationContainer').html(data.pagination);
+                },
+                error: function(error) {
+                    console.error('Error loading projects:', error);
+                }
+            });
+        }
+        $(document).on('click', '.pagination a', function(e) {
+            e.preventDefault();
+            var page = $(this).attr('href').split('page=')[1];
+            loadProjects(page);
+        });
     });
-});
 </script>
 @endsection

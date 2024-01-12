@@ -165,6 +165,7 @@ class HomeController extends Controller
             'id' => $id,
         ]);
     }
+
     public function newfolder(Request $request)
     {
         $user = Auth::user();
