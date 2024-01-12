@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HandlerController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\TokenController;
 
 Auth::routes();
@@ -29,8 +30,12 @@ Route::post('/visitorsignup', [RegisterController::class, 'visitorsignup'])->nam
 Route::middleware(['auth', 'user-access:user'])->group(function () {
     Route::get('/user/workercodeverify', [HomeController::class, 'workercodeverify'])->name('user.workercodeverify');
     Route::post('/user/workercodeverifypost', [HomeController::class, 'workercodeverifypost'])->name('user.workercodeverifypost');
-
     Route::get('/home', [HomeController::class, 'index'])->name('home');
+
+    Route::get('/getfilter', [HomeController::class, 'getfilterusers'])->name('getfilter');
+    Route::get('/projectsalluser', [HomeController::class, 'getProjectsalluser']);
+
+
 });
 
 
@@ -45,7 +50,7 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
 
 
     Route::get('/admin/showStatusCounts', [HomeController::class, 'showStatusCounts'])->name('admin.showStatusCounts');
-    
+
     Route::get('/admin/search', [HomeController::class, 'search'])->name('admin.search');
     Route::get('/admin/chat/{id}', [HomeController::class, 'chat'])->name('admin.chat');
     Route::get('/admin/getfilter', [HomeController::class, 'getfilter'])->name('getfilter');
@@ -56,7 +61,10 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::post('/admin/newteamuser', [HomeController::class, 'newteamuser'])->name('admin.newteamuser');
     Route::post('/admin/projectsave', [HomeController::class, 'projectsave'])->name('admin.projectsave');
     Route::get('/admin/get-project-details/{projectId}', [HomeController::class, 'getProjectDetails'])->name('admin.getProjectDetails');
-    Route::get('/admin/chat/', [HomeController::class, 'chat'])->name('admin.chat');
+    Route::post('/send-message', [MessageController::class, 'sendMessage'])->name('sendMessage');
+Route::get('/get-messages/{proId}', [MessageController::class, 'getMessages'])->name('getMessages');
+
+
 });
 
 Route::middleware(['auth', 'user-access:manager'])->group(function () {

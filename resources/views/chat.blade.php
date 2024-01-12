@@ -1,46 +1,20 @@
-{{ $id }}
+@php
+    $project_id = $id;
+    $admin = Auth::user();
+    $projectWorker = new \App\Models\ProjectWorker();
+    $workersdata = $projectWorker->workers($id, $admin->id);
+@endphp
 <div class="container-xl">
     <div class="card">
         <div class="row g-0">
             <div class="col-12 d-flex flex-column">
                 <div class="card-body" style="overflow-x: auto; white-space: nowrap;">
                     <div style="display: inline-flex;">
-                        <span class="badge bg-blue-lt">Blue</span>
-                        <span class="badge bg-azure-lt">Azure</span>
-                        <span class="badge bg-indigo-lt">Indigo</span>
-                        <span class="badge bg-purple-lt">Purple</span>
-                        <span class="badge bg-pink-lt">Pink</span>
-                        <span class="badge bg-red-lt">Red</span>
-                        <span class="badge bg-orange-lt">Orange</span>
-                        <span class="badge bg-yellow-lt">Yellow</span>
-                        <span class="badge bg-lime-lt">Lime</span>
-                        <span class="badge bg-green-lt">Green</span>
-                        <span class="badge bg-teal-lt">Teal</span>
-                        <span class="badge bg-cyan-lt">Cyan</span>
-                        <span class="badge bg-blue-lt">Blue</span>
-                        <span class="badge bg-azure-lt">Azure</span>
-                        <span class="badge bg-indigo-lt">Indigo</span>
-                        <span class="badge bg-purple-lt">Purple</span>
-                        <span class="badge bg-pink-lt">Pink</span>
-                        <span class="badge bg-red-lt">Red</span>
-                        <span class="badge bg-orange-lt">Orange</span>
-                        <span class="badge bg-yellow-lt">Yellow</span>
-                        <span class="badge bg-lime-lt">Lime</span>
-                        <span class="badge bg-green-lt">Green</span>
-                        <span class="badge bg-teal-lt">Teal</span>
-                        <span class="badge bg-cyan-lt">Cyan</span>
-                        <span class="badge bg-blue-lt">Blue</span>
-                        <span class="badge bg-azure-lt">Azure</span>
-                        <span class="badge bg-indigo-lt">Indigo</span>
-                        <span class="badge bg-purple-lt">Purple</span>
-                        <span class="badge bg-pink-lt">Pink</span>
-                        <span class="badge bg-red-lt">Red</span>
-                        <span class="badge bg-orange-lt">Orange</span>
-                        <span class="badge bg-yellow-lt">Yellow</span>
-                        <span class="badge bg-lime-lt">Lime</span>
-                        <span class="badge bg-green-lt">Green</span>
-                        <span class="badge bg-teal-lt">Teal</span>
-                        <span class="badge bg-cyan-lt">Cyan</span>
+                        @foreach ($workersdata as $worker)
+                            <button
+                                class="btn position-relative m-2">{{ \App\Models\User::getUserNameById($worker['user_id']) }}<span
+                                    class="badge bg-green badge-notification badge-blink"></span></button>
+                        @endforeach
                     </div>
                 </div>
                 <div class="card-body scrollable" style="height: 35rem">
@@ -89,29 +63,15 @@
                     <div class="input-group input-group-flat">
                         <input type="text" class="form-control" autocomplete="off" placeholder="Type message">
                         <span class="input-group-text">
-                            <a href="#" class="link-secondary" data-bs-toggle="tooltip" aria-label="Clear search"
-                                data-bs-original-title="Clear search">
-                                <!-- Download SVG icon from http://tabler-icons.io/i/mood-smile -->
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                    <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
-                                    <path d="M9 10l.01 0"></path>
-                                    <path d="M15 10l.01 0"></path>
-                                    <path d="M9.5 15a3.5 3.5 0 0 0 5 0"></path>
-                                </svg>
-                            </a>
-                            <a href="#" class="link-secondary ms-2" data-bs-toggle="tooltip"
-                                aria-label="Add notification" data-bs-original-title="Add notification">
-                                <!-- Download SVG icon from http://tabler-icons.io/i/paperclip -->
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                            <a href="#" class="link-secondary" data-bs-toggle="tooltip" aria-label="Send"
+                                data-bs-original-title="Sendmessage">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-send-2"
+                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
+                                    stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                     <path
-                                        d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5">
-                                    </path>
+                                        d="M4.698 4.034l16.302 7.966l-16.302 7.966a.503 .503 0 0 1 -.546 -.124a.555 .555 0 0 1 -.12 -.568l2.468 -7.274l-2.468 -7.274a.555 .555 0 0 1 .12 -.568a.503 .503 0 0 1 .546 -.124z" />
+                                    <path d="M6.5 12h14.5" />
                                 </svg>
                             </a>
                         </span>
@@ -121,3 +81,67 @@
         </div>
     </div>
 </div>
+<script>
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+
+    $('.input-group').on('keypress', function(e) {
+        if (e.which === 13) {
+            var message = $(this).find('.form-control').val();
+            var proId = {{ $project_id }};
+            var that = this;
+            $.post('/send-message', {
+                pro_id: proId,
+                message: message
+            }, function(data) {
+                $(that).find('.form-control').val('');
+                getMessages(proId);
+            });
+        }
+    });
+
+    function getMessages(proId) {
+        $.get('/get-messages/' + proId, function(data) {
+            var chatBubbles = $('.chat-bubbles');
+            chatBubbles.empty();
+            data.messages.forEach(function(message) {
+                var chatItem = $('<div class="chat-item"></div>');
+                var chatBubble;
+                if (message.from_user_id === {{ $admin->id }}) {
+                    chatBubble = $('<div class="chat-bubble chat-bubble-me"></div>');
+                    var chatBubbleTitle = $('<div class="chat-bubble-title"></div>');
+                    var chatBubbleDate = $('<div class="col-auto chat-bubble-date">' + formatChatDate(
+                        message.from_user_id) + '</div>');
+                    chatBubbleTitle.append($('<div class="row"></div>').append(chatBubbleDate));
+                    chatBubble.append(chatBubbleTitle);
+                } else {
+                    chatBubble = $('<div class="chat-bubble chat-bubble-other"></div>');
+                    var chatBubbleTitle = $('<div class="chat-bubble-title"></div>');
+                    var chatBubbleAuthor = $('<div class="col chat-bubble-author">' + message
+                        .sender_name + '</div>');
+                    var chatBubbleDate = $('<div class="col-auto chat-bubble-date">' + formatChatDate(
+                        message.from_user_id) + '</div>');
+                    chatBubbleTitle.append($('<div class="row"></div>').append(chatBubbleAuthor,
+                        chatBubbleDate));
+                    chatBubble.append(chatBubbleTitle);
+                }
+                var chatBubbleBody = $('<div class="chat-bubble-body"></div>');
+                chatBubbleBody.append('<p>' + message.chat_message + '</p>');
+                chatBubble.append(chatBubbleBody);
+                chatItem.append(chatBubble);
+                chatBubbles.append(chatItem);
+            });
+        });
+    }
+
+    function formatChatDate(timestamp) {
+        var date = new Date(timestamp);
+        return date.getHours() + ':' + ('0' + date.getMinutes()).slice(-2);
+    }
+
+
+    getMessages({{ $project_id }});
+</script>

@@ -82,6 +82,36 @@ class HomeController extends Controller
     {
         return view('filter');
     }
+
+    public function getfilterusers(Request $request)
+    {
+        return view('getfilteruser');
+    }
+    public function getProjectsAllUser(Request $request)
+    {
+        $user = Auth::user();
+
+        if ($user->type == 'user') {
+            $workers = ProjectWorker::where('user_id', $user->id)
+                ->where('admin_id', $user->added_by)
+                ->get();
+            $projectIds = $workers->pluck('project_id');
+            $projects = Project::whereIn('id', $projectIds)->paginate(3);
+
+            if ($request->ajax()) {
+                $view = view('projects', ['tasks' => $projects])->render();
+                $pagination = $projects->links('pagination::bootstrap-4')->toHtml();
+                return response()->json(['table' => $view, 'pagination' => $pagination]);
+            }
+        } else {
+            Log::warning('Unauthorized access to adminHome', [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+            ]);
+
+            return abort(403, 'Unauthorized');
+        }
+    }
     public function getProjectsall(Request $request)
     {
         $user = Auth::user();
