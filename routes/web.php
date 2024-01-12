@@ -47,7 +47,7 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/admin/showStatusCounts', [HomeController::class, 'showStatusCounts'])->name('admin.showStatusCounts');
     
     Route::get('/admin/search', [HomeController::class, 'search'])->name('admin.search');
-
+    Route::get('/admin/chat/{id}', [HomeController::class, 'chat'])->name('admin.chat');
     Route::get('/admin/getfilter', [HomeController::class, 'getfilter'])->name('getfilter');
     Route::post('/admin/newfolder', [HomeController::class, 'newfolder'])->name('admin.newfolder');
     Route::post('/admin/newteam', [HomeController::class, 'newteam'])->name('admin.newteam');

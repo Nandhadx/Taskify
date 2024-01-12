@@ -159,10 +159,18 @@ class HomeController extends Controller
     {
         return view('managerHome');
     }
-    public function chat()
+    // public function chat()
+    // {
+    //     return view('chat');
+    // }
+    
+    public function chat(Request $request, $id)
     {
-        return view('chat');
+        return view('chat', [
+            'id' => $id,
+        ]);
     }
+
     public function newfolder(Request $request)
     {
         $user = Auth::user();
