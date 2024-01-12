@@ -286,6 +286,7 @@
 
             $('#filterCardBody').hide();
         });
+
         function loadProjects(page = 1) {
             $.ajax({
                 url: '/admin/projectsall?page=' + page,
@@ -310,13 +311,23 @@
     $(document).ready(function() {
         loadProjects();
         $('.form-check-input').on('click', function() {
+            var checkboxId = $(this).attr('id');
+            if (checkboxId === 'pcom' && $('#phold').prop('checked')) {
+                $('#phold').prop('checked', false);
+            }
+            if (checkboxId === 'pgoing' && $('#phold').prop('checked')) {
+                $('#phold').prop('checked', false);
+            }
+            if (checkboxId === 'phold' && $('#pcom').prop('checked')) {
+                $('#pcom').prop('checked', false);
+            }
             loadProjects(1);
         });
+
         function loadProjects(page = 1) {
             var completed = $('#pcom').prop('checked') ? 'completed' : '';
             var hold = $('#phold').prop('checked') ? 'hold' : '';
             var going = $('#pgoing').prop('checked') ? 'going' : '';
-
             $.ajax({
                 url: '/admin/projectcomplete?page=' + page,
                 method: 'GET',

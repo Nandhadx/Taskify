@@ -105,22 +105,18 @@ class HomeController extends Controller
         $user = Auth::user();
         if ($user->type == 'admin') {
             $query = Project::where('user_id', $user->id);
-
-            // Check for the presence of filters and apply them
             if ($request->filled('completed')) {
                 $query->where('status', 2);
             }
-
             if ($request->filled('hold')) {
-                $query->where('status', 0); // Adjust status code for Project Hold
+                $query->where('status', 0);
             }
 
             if ($request->filled('going')) {
-                $query->where('status', 1); // Adjust status code for Project Going On
+                $query->where('status', 1);
             }
 
             $tasks = $query->paginate(3);
-
             if ($request->ajax()) {
                 $view = view('projects', ['tasks' => $tasks])->render();
                 $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
