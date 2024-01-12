@@ -101,10 +101,9 @@
                         </div>
                     </td>
                     <td style="width: 15%; height: 50px;">
-                        <p class="text-dark"><svg xmlns="http://www.w3.org/2000/svg"
-                                class="icon icon-tabler icon-tabler-calendar-event" width="24" height="24"
-                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                stroke-linecap="round" stroke-linejoin="round">
+                        <p class="text-dark"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-event"
+                                width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round">
                                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                 <path
                                     d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
@@ -113,12 +112,10 @@
                                 <path d="M4 11l16 0" />
                                 <path d="M8 15h2v2h-2z" />
                             </svg> Start Date :</p>
-                        <p class="text-dark">{{ \Carbon\Carbon::parse($task->project_start_date)->format('M j, Y') }}
-                        </p>
-                        <p class="text-dark"><svg xmlns="http://www.w3.org/2000/svg"
-                                class="icon icon-tabler icon-tabler-calendar-event" width="24" height="24"
-                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                stroke-linecap="round" stroke-linejoin="round">
+                        <p class="text-dark">{{ \Carbon\Carbon::parse($task->project_start_date)->format('M j, Y') }}</p>
+                        <p class="text-dark"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-event"
+                                width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round">
                                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                 <path
                                     d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
@@ -151,77 +148,17 @@
                         @if ($task->status == 0)
                             On Hold
                         @elseif ($task->status == 1)
-                            OnGoing
+                           OnGoing
                         @else
                             Completed
                         @endif
                     </td>
                 </tr>
             </tbody>
-            <tfoot>
-                <a href="#" data-project-id="{{ $task->id }}" class="btn chat-page text-white"
-                    style="background-color: #6F1517">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-messages"
-                        width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                        fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
-                        <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
-                    </svg>
-                    Chat Now
-                </a>
-            </tfoot>
         </table>
     </div>
 @endforeach
-<div class="modal modal-blur fade" id="modal-chat" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Chat</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body renderchatpage">
-
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save changes</button>
-            </div>
-        </div>
-    </div>
-</div>
 <script>
-    $(document).ready(function() {
-        var currentProjectId;
-        $('.chat-page').on('click', function() {
-            if ($('.renderchatpage').is(':visible')) {
-                hideChatPage();
-            } else {
-                currentProjectId = $(this).data('project-id');
-                console.log('Current Project ID:', currentProjectId);
-                loadChatPage();
-            }
-        });
-        function loadChatPage() {
-            $.ajax({
-                url: '/admin/chat/' + currentProjectId,
-                method: 'GET',
-                success: function(response) {
-                    $('#modal-chat').modal('show');
-                    $('.renderchatpage').html(response);
-                },
-                error: function(error) {
-                    console.error('Error loading chat page:', error);
-                }
-            });
-        }
-
-        function hideChatPage() {
-            $('.renderchatpage').hide();
-            $('#modal-chat').modal('hide');
-        }
-    });
     $('.projectdetails').on('click', function() {
         var projectId = $(this).data('project-id');
         $.ajax({
