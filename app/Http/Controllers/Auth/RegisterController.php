@@ -86,7 +86,10 @@ class RegisterController extends Controller
                 $user->update();
                 Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
                 if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
+                    $tokenuser = $this->generateToken();
                     $user->register_code = $register_code;
+                    $user->token = $tokenuser;
+                    $user->update();
                     Log::error('reachedaftersuth');
                     $token = $this->generateToken();
                     $PersonalAccess = new PersonalAccess;
@@ -127,7 +130,10 @@ class RegisterController extends Controller
                 $user->update();
                 Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
                 if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
+                    $tokenuser = $this->generateToken();
                     $user->register_code = $register_code;
+                    $user->token = $tokenuser;
+                    $user->update();
                     Log::error('reachedaftersuth');
                     $token = $this->generateToken();
                     $PersonalAccess = new PersonalAccess;

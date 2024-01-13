@@ -1,1370 +1,709 @@
 @extends('layouts.afterlogin')
 @section('content')
+<div class="row">
+	<div class="col-sm-4 col-lg-3">
+		<div class="card">
+			<div class="card-header"><b>Connected User</b></div>
+			<div class="card-body" id="user_list">
+
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-4 col-lg-6">
+		<div class="card">
+			<div class="card-header">
+				<div class="row">
+					<div class="col col-md-6" id="chat_header"><b>Chat Area</b></div>
+					<div class="col col-md-6" id="close_chat_area"></div>
+				</div>
+			</div>
+			<div class="card-body" id="chat_area">
+
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-4 col-lg-3">
+		<div class="card" style="height:255px; overflow-y: scroll;">
+			<div class="card-header">
+				<input type="text" class="form-control" placeholder="Search User..." autocomplete="off" id="search_people" onkeyup="search_user('{{ Auth::id() }}', this.value);" />
+			</div>
+			<div class="card-body">
+				<div id="search_people_area" class="mt-3"></div>
+			</div>
+		</div>
+		<br />
+		<div class="card" style="height:255px; overflow-y: scroll;">
+			<div class="card-header"><b>Notification</b></div>
+			<div class="card-body">
+				<ul class="list-group" id="notification_area">
+
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>
+
 <style>
-    #projectChart {
-        max-width: 1000px;
-        height: 500px;
-    }
 
-    .form-step {
-        display: none;
-    }
+#chat_area
+{
+	min-height: 500px;
+	/*overflow-y: scroll*/;
+}
 
-    .form-step.active {
-        display: block;
-    }
+#chat_history
+{
+	min-height: 500px;
+	max-height: 500px;
+	overflow-y: scroll;
+	margin-bottom:16px;
+	background-color: #ece5dd;
+	padding: 16px;
+}
 
-    @media only screen and (max-width: 600px) {
-        #projectChart {
-            width: 100%;
-            height: 300px;
-        }
-
-        .hide-mobile {
-            display: none;
-        }
-    }
-
-    .loading-screen {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(255, 255, 255, 0.8);
-        z-index: 9999;
-    }
-
-    .loading-spinner {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #3498db;
-        border-radius: 50%;
-        width: 40px;
-        height: 40px;
-        animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-
-        100% {
-            transform: rotate(360deg);
-        }
-    }
-
-    /* .chat {
-        display: flex;
-        justify-content: center;
-        margin-left: 225px;
-        width: 50px;
-    }
-
-    .btn-check {
-        padding-left: 25px;
-    } */
-
-    @media (max-width: 768px) {
-        .chat {
-            margin-left: 0;
-            /* Remove left margin */
-            width: 100%;
-            /* Take full width */
-        }
-
-        .btn-group {
-            flex-direction: column;
-            /* Stack buttons vertically */
-        }
-
-        .btn-check {
-            padding-left: 0;
-            /* Remove left padding */
-            margin-bottom: 10px;
-            /* Add some space between buttons */
-        }
-    }
+#user_list
+{
+	min-height: 500px;
+	max-height: 500px;
+	overflow-y: scroll;
+}
 </style>
-<div class="page-wrapper">
-    <div class="page-body">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="btn-list">
-                        <span class="">
-                            <div class="input-group mb-2">
-                                <a href="#" class="btn btn-secondary btn-pill w-100" data-bs-toggle="modal" data-bs-target="#modal-report" style="background-color: #6F1517">
-                                    Add Project
-                                </a>
-                            </div>
-                        </span>
-                        <span class="">
-                            <div class="input-group mb-2">
-                                <input type="text" class="form-control" placeholder="Search for…">
-                                <button class="btn" type="button">Go!</button>
-                            </div>
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-3 p-0">
-                    <div class="card">
-                        <div class="card-header">
-                            <ul class="nav nav-tabs card-header-tabs nav-fill" data-bs-toggle="tabs" role="tablist">
-                                <li class="nav-item" role="presentation">
-                                    <a href="#tabs-home-7" class="nav-link" data-bs-toggle="tab" aria-selected="false" role="tab" tabindex="-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-folders" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M9 4h3l2 2h5a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" />
-                                            <path d="M17 17v2a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2h2" />
-                                        </svg>
-                                        Folder</a>
-                                </li>
-                                <li class="nav-item" role="presentation">
-                                    <a href="#tabs-profile-7" class="nav-link" data-bs-toggle="tab" aria-selected="false" role="tab" tabindex="-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-teams" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M3 7h10v10h-10z" />
-                                            <path d="M6 10h4" />
-                                            <path d="M8 10v4" />
-                                            <path d="M8.104 17c.47 2.274 2.483 4 4.896 4a5 5 0 0 0 5 -5v-7h-5" />
-                                            <path d="M18 18a4 4 0 0 0 4 -4v-5h-4" />
-                                            <path d="M13.003 8.83a3 3 0 1 0 -1.833 -1.833" />
-                                            <path d="M15.83 8.36a2.5 2.5 0 1 0 .594 -4.117" />
-                                        </svg>
-                                        Team</a>
-                                </li>
-
-                                <li class="nav-item" role="presentation">
-                                    <a href="#tabs-profile-7" class="nav-link" data-bs-toggle="tab" aria-selected="false" role="tab" tabindex="-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                            <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path>
-                                            <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
-                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                            <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path>
-                                        </svg>
-                                        Peoples</a>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div class="card-body" style="height: 500px; overflow: hidden; overflow-y: scroll;">
-                            <div class="tab-content">
-                                {{-- Folder --}}
-                                <div class="tab-pane" id="tabs-home-7" role="tabpanel">
-                                    <a href="#" class="btn mb-2 w-100 text-white" data-bs-toggle="modal" data-bs-target="#modal-simple" style="background-color: #6F1517">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-folder-plus" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M12 19h-7a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v3.5" />
-                                            <path d="M16 19h6" />
-                                            <path d="M19 16v6" />
-                                        </svg> New Folder
-                                    </a>
-                                    @foreach ($folders as $folder)
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h3 class="card-title">{{ $folder->name }}</h3>
-                                            <div class="card-actions btn-actions">
-                                                <a href="#" class="btn-action addproject" data-folder-id="{{ $folder->id }}" data-folder-name="{{ $folder->name }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-stack" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                        <path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4" />
-                                                        <path d="M5 21h14" />
-                                                        <path d="M5 18h14" />
-                                                        <path d="M5 15h14" />
-                                                    </svg>
-                                                </a>
-                                                <a href="#" class="btn-action btn-action2"><!-- Download SVG icon from http://tabler-icons.io/i/chevron-up -->
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                        </path>
-                                                        <path d="M6 15l6 -6l6 6"></path>
-                                                    </svg>
-                                                </a>
-                                                <a href="#" class="btn-action class=" btn dropdown-toggle align-text-top" data-bs-boundary="viewport" data-bs-toggle="dropdown""><!-- Download SVG icon from http://tabler-icons.io/i/dots-vertical -->
-                                                            <svg xmlns=" http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                    </path>
-                                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    </svg>
-                                                </a>
-                                                <span class="dropdown">
-                                                    <div class="dropdown-menu dropdown-menu-end">
-                                                        <a class="dropdown-item" href="#">
-                                                            Action
-                                                        </a>
-                                                        <a class="dropdown-item" href="#">
-                                                            Another action
-                                                        </a>
-                                                    </div>
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div style="display: none;" class="silder-body card-body p-0">
-                                            <div class="list-group list-group-flush list-group-hoverable">
-                                                @php
-                                                $projects = \App\Models\Project::getProjectsByFolderAndUser($folder->id, Auth::user()->id);
-                                                @endphp
-                                                @foreach ($projects as $project)
-                                                <div class="list-group-item">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-auto"><span class="badge bg-red"></span>
-                                                        </div>
-                                                        <div class="col-auto">
-                                                            <a href="#">
-                                                                <span class="avatar" style="background-image: url(./static/avatars/000m.jpg)"></span>
-                                                            </a>
-                                                        </div>
-                                                        <div class="col text-truncate">
-                                                            <a href="#" class="text-reset d-block">{{ $project->name }}</a>
-                                                            <div class="d-block text-secondary text-truncate mt-n1">
-                                                                Change deprecated html tags to text decoration
-                                                                classes
-                                                                (#29604)
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-auto">
-                                                            <a href="#" class="list-group-item-actions"><!-- Download SVG icon from http://tabler-icons.io/i/star -->
-                                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                </svg>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                @endforeach
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @endforeach
-                                </div>
-                                {{-- Team --}}
-                                <div class="tab-pane" id="tabs-profile-7" role="tabpanel">
-                                    <a href="#" class="btn btn  mb-2 w-100 text-white" data-bs-toggle="modal" data-bs-target="#modal-team-simple" style="background-color: #6F1517">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-teams" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M3 7h10v10h-10z" />
-                                            <path d="M6 10h4" />
-                                            <path d="M8 10v4" />
-                                            <path d="M8.104 17c.47 2.274 2.483 4 4.896 4a5 5 0 0 0 5 -5v-7h-5" />
-                                            <path d="M18 18a4 4 0 0 0 4 -4v-5h-4" />
-                                            <path d="M13.003 8.83a3 3 0 1 0 -1.833 -1.833" />
-                                            <path d="M15.83 8.36a2.5 2.5 0 1 0 .594 -4.117" />
-                                        </svg> Add Team
-                                    </a>
-                                    @foreach ($teams as $team)
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h3 class="card-title">{{ $team->name }}</h3>
-                                            <div class="card-actions btn-actions">
-                                                <a href="#" class="btn-action adduser" data-team-id="{{ $team->id }}" data-team-name="{{ $team->name }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-stack" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                        <path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4" />
-                                                        <path d="M5 21h14" />
-                                                        <path d="M5 18h14" />
-                                                        <path d="M5 15h14" />
-                                                    </svg>
-                                                </a>
-                                                <a href="#" class="btn-action btn-action2"><!-- Download SVG icon from http://tabler-icons.io/i/chevron-up -->
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                        </path>
-                                                        <path d="M6 15l6 -6l6 6"></path>
-                                                    </svg>
-                                                </a>
-                                                <a href="#" class="btn-action class=" btn dropdown-toggle align-text-top" data-bs-boundary="viewport" data-bs-toggle="dropdown""><!-- Download SVG icon from http://tabler-icons.io/i/dots-vertical -->
-                                                            <svg xmlns=" http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                    </path>
-                                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    </svg>
-                                                </a>
-                                                <span class="dropdown">
-                                                    <div class="dropdown-menu dropdown-menu-end">
-                                                        <a class="dropdown-item" href="#">
-                                                            Action
-                                                        </a>
-                                                        <a class="dropdown-item" href="#">
-                                                            Another action
-                                                        </a>
-                                                    </div>
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div style="display: none;" class="silder-body card-body p-0">
-                                            <div class="list-group list-group-flush list-group-hoverable">
-                                                @php
-                                                $teamusers = \App\Models\TeamUser::getteam($team->id, Auth::user()->id);
-                                                @endphp
-                                                @foreach ($teamusers as $userteam)
-                                                <div class="list-group-item">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-auto"><span class="badge bg-red"></span>
-                                                        </div>
-                                                        <div class="col-auto">
-                                                            <a href="#">
-                                                                <span class="avatar" style="background-image: url(./static/avatars/000m.jpg)"></span>
-                                                            </a>
-                                                        </div>
-                                                        <div class="col text-truncate">
-                                                            @php
-                                                            $userName = \App\Models\User::getUserNameById($userteam->user_id);
-                                                            @endphp
-                                                            @if ($userName)
-                                                            <a href="#" class="text-reset d-block">{{ $userName }}</a>
-                                                            @else
-                                                            <p>User not found</p>
-                                                            @endif
-                                                            <div class="d-block text-secondary text-truncate mt-n1">
-                                                                Change deprecated html tags to text decoration
-                                                                classes
-                                                                (#29604)
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-auto">
-                                                            <a href="#" class="list-group-item-actions"><!-- Download SVG icon from http://tabler-icons.io/i/star -->
-                                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                </svg>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                @endforeach
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @endforeach
-                                </div>
-
-                                {{-- People --}}
-                                <div class="tab-pane" id="people-tabs-profile" role="tabpanel">
-                                    <a href="#" class="btn btn  mb-2 w-100 text-white" data-bs-toggle="modal" data-bs-target="#modal-team-simple" style="background-color: #6F1517">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                            <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path>
-                                            <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
-                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                            <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path>
-                                        </svg> Add People
-                                    </a>
-                                    @foreach ($teams as $team)
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h3 class="card-title">{{ $team->name }}</h3>
-                                            <div class="card-actions btn-actions">
-                                                <a href="#" class="btn-action adduser" data-team-id="{{ $team->id }}" data-team-name="{{ $team->name }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-stack" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                        <path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4" />
-                                                        <path d="M5 21h14" />
-                                                        <path d="M5 18h14" />
-                                                        <path d="M5 15h14" />
-                                                    </svg>
-                                                </a>
-                                                <a href="#" class="btn-action btn-action2"><!-- Download SVG icon from http://tabler-icons.io/i/chevron-up -->
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                        </path>
-                                                        <path d="M6 15l6 -6l6 6"></path>
-                                                    </svg>
-                                                </a>
-                                                <a href="#" class="btn-action class=" btn dropdown-toggle align-text-top" data-bs-boundary="viewport" data-bs-toggle="dropdown""><!-- Download SVG icon from http://tabler-icons.io/i/dots-vertical -->
-                                                            <svg xmlns=" http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                    </path>
-                                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                    </svg>
-                                                </a>
-                                                <span class="dropdown">
-                                                    <div class="dropdown-menu dropdown-menu-end">
-                                                        <a class="dropdown-item" href="#">
-                                                            Action
-                                                        </a>
-                                                        <a class="dropdown-item" href="#">
-                                                            Another action
-                                                        </a>
-                                                    </div>
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div style="display: none;" class="silder-body card-body p-0">
-                                            <div class="list-group list-group-flush list-group-hoverable">
-                                                @php
-                                                $teamusers = \App\Models\TeamUser::getteam($team->id, Auth::user()->id);
-                                                @endphp
-                                                @foreach ($teamusers as $userteam)
-                                                <div class="list-group-item">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-auto"><span class="badge bg-red"></span>
-                                                        </div>
-                                                        <div class="col-auto">
-                                                            <a href="#">
-                                                                <span class="avatar" style="background-image: url(./static/avatars/000m.jpg)"></span>
-                                                            </a>
-                                                        </div>
-                                                        <div class="col text-truncate">
-                                                            @php
-                                                            $userName = \App\Models\User::getUserNameById($userteam->user_id);
-                                                            @endphp
-                                                            @if ($userName)
-                                                            <a href="#" class="text-reset d-block">{{ $userName }}</a>
-                                                            @else
-                                                            <p>User not found</p>
-                                                            @endif
-                                                            <div class="d-block text-secondary text-truncate mt-n1">
-                                                                Change deprecated html tags to text decoration
-                                                                classes
-                                                                (#29604)
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-auto">
-                                                            <a href="#" class="list-group-item-actions"><!-- Download SVG icon from http://tabler-icons.io/i/star -->
-                                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                    </path>
-                                                                </svg>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                @endforeach
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @endforeach
-                                </div>
 
 
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-9">
-                    <div class="row">
-
-                        <div class="chat mb-3">
-                            <div class="btn-group w-100" role="group">
-
-                                <input type="radio" class="btn-check btn-primary" name="projectStatus" id="completedProjects" autocomplete="off">
-                                <label for="completedProjects" style="background-color: #6F1517;" class="btn btn-primary">{{$comprojects}} -Completed Projects</label>
-
-                                <input type="radio" class="btn-check btn-secondary" name="projectStatus" id="onHoldProjects" autocomplete="off">
-                                <label for="onHoldProjects" class="btn">{{$ongoings}} -On Hold Projects</label>
-
-                                <input type="radio" class="btn-check btn-warning" name="projectStatus" id="ongoingProjects" autocomplete="off">
-                                <label for="ongoingProjects" style="background-color: #6F1517;" class="btn btn-warning">{{$onholds}} -Ongoing Projects</label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-12">
-                            <canvas id="projectChart"></canvas>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card mt-5">
-                        <div class="card-header">
-                            <h3 class="card-title">Project</h3>
-                            <div class="card-actions">
-                                <a href="#" class="btn chat-page text-white" style="background-color: #6F1517">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-messages" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
-                                        <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
-                                    </svg>
-                                    Chat Now
-                                </a>
-                                <a href="{{ route('getfilter') }}" class="btn text-white" style="background-color: #6F1517">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clear-all" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M8 6h12" />
-                                        <path d="M6 12h12" />
-                                        <path d="M4 18h12" />
-                                    </svg>
-                                    See All
-                                </a>
-                            </div>
-                        </div>
-                        <div class="table-responsive" id="projectTableContainer">
-                        </div>
-                        <div class="card-footer d-flex align-items-center" id="paginationContainer">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="renderchatpage"></div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    var data = {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-        datasets: [{
-                label: 'Completed Projects',
-                data: [5, 8, 12, 10, 15, 20, 18, 22, 25, 30, 28, 35],
-                backgroundColor: 'rgba(75, 192, 192, 0.6)',
-                borderColor: 'rgba(75, 192, 192, 1)',
-                borderWidth: 1
-            },
-            {
-                label: 'On Hold Projects',
-                data: [2, 3, 5, 4, 6, 8, 7, 9, 10, 12, 11, 14],
-                backgroundColor: 'rgba(255, 99, 132, 0.6)',
-                borderColor: 'rgba(255, 99, 132, 1)',
-                borderWidth: 1
-            },
-            {
-                label: 'Ongoing Projects',
-                data: [8, 10, 15, 12, 18, 20, 17, 22, 24, 28, 26, 30],
-                backgroundColor: 'rgba(255, 206, 86, 0.6)',
-                borderColor: 'rgba(255, 206, 86, 1)',
-                borderWidth: 1
-            }
-        ]
-    };
-    var options = {
-        scales: {
-            y: {
-                beginAtZero: true
-            }
-        },
-        responsive: true,
-        maintainAspectRatio: false
-    };
-    var ctx = document.getElementById('projectChart').getContext('2d');
-    var myBarChart = new Chart(ctx, {
-        type: 'bar',
-        data: data,
-        options: options
-    });
-</script>
-<div class="modal modal-blur fade" id="modal-simple" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <form class="card" id="folderForm">
-            <div class="modal-content">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Folder</label>
-                        <input type="text" class="form-control" id="folderName" placeholder="Folder Name">
-                    </div>
-                    @csrf
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
-                        Cancel
-                    </button>
-                    <button type="button" class="btn text-white" style="background-color: #6F1517" id="saveFolderBtn">Save Folder</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-<div class="modal modal-blur fade" id="modal-team-simple" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <form class="card" id="teamForm">
-            <div class="modal-content">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Team</label>
-                        <input type="text" class="form-control" id="teamName" placeholder="team Name">
-                    </div>
-                    @csrf
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">
-                        Cancel
-                    </button>
-                    <button type="button" class="btn text-white" style="background-color: #6F1517" id="saveteamBtn">Save Team</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-<div class="modal modal-blur fade" id="modal-project-simple" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <form class="card" id="projectForm">
-            <div class="modal-content">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Project Name <br>(<span id="foldernametext"></span>)</label>
-                        <input type="hidden" id="folderIdInput" name="folder_id">
-                        <select id="projectNameInput" name="project_name" class="form-select">
-                            <option value="">Select Projects To Add</option>
-                            @foreach ($personproject as $per)
-                            <option value="{{ $per->id }}">{{ $per->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    @csrf
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-link text-white me-auto" style="background-color: #6F1517" data-bs-dismiss="modal">
-                        Cancel
-                    </button>
-                    <button type="button" class="btn text-white" style="background-color: #6F1517" id="saveprojectBtn">Save Team</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-<div class="modal modal-blur fade" id="modal-user-simple" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <form class="card" id="userForm">
-            <div class="modal-content">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">User Name <br>(<span id="teamnametext"></span>)</label>
-                        <input type="hidden" id="teamIdInput" name="team_id">
-                        <select id="userNameInput" name="user_id" class="form-select">
-                            <option value="">Select User To Add</option>
-                            @foreach ($users as $person)
-                            <option value="{{ $person->id }}">{{ $person->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    @csrf
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-link text-white me-auto" style="background-color: #6F1517" data-bs-dismiss="modal">
-                        Cancel
-                    </button>
-                    <button type="button" class="btn text-white" style="background-color: #6F1517" id="saveprojectBtn2">Save User as Team</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-<div class="modal modal-blur fade" id="modal-report" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">New Project</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form id="projectformadmin" method="post" enctype="multipart/form-data">
-                @csrf
-                <div class="modal-body">
-                    <div id="step1" class="form-step active">
-                        <div class="row">
-                            <div class="col-6">
-                                <h5 class="modal-title">Project Details</h5>
-                            </div>
-                            <div class="col-6">
-                                <div class="mb-3">
-                                    <div class="form-label">To Folder</div>
-                                    <select name="folder_id" class="form-select">
-                                        <option value="">Select Folder</option>
-                                        @foreach ($folders as $folder)
-                                        <option value="{{ $folder->id }}">{{ $folder->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="dynamicFields" style="height: 500px; overflow: hidden; overflow-y: scroll;">
-                            <div class="mb-3 row">
-                                <label for="projectName" class="col-3 col-form-label required">Project Name</label>
-                                <div class="col">
-                                    <input type="text" pattern="[a-zA-Z]*" id="projectName" name="projectName" class="form-control step-one-input" placeholder="Enter project name">
-                                </div>
-                            </div>
-                            <div class="mb-3 row">
-                                <label for="projectDetails" class="col-3 col-form-label required">Project
-                                    Details</label>
-                                <div class="col">
-                                    <textarea id="projectDetails" name="projectDetails" class="form-control step-one-input" placeholder="Enter project details"></textarea>
-                                </div>
-                            </div>
-                            <div class="mb-3 row">
-                                <label for="projectAttachment" class="col-3 col-form-label form-label required ">Project
-                                    Attachment</label>
-                                <div class="col">
-                                    <input type="file" id="projectAttachment" name="projectAttachment[]" class="step-one-input form-control-file form-control" multiple onchange="displaySelectedFiles()">
-                                    <small class="form-hint">Hold down the Ctrl key (Windows) or Command key (Mac) to
-                                        select multiple files.</small>
-                                </div>
-                            </div>
-                            <div id="selectedFilesContainer" class="mb-3 row">
-                                <label class="col-3 col-form-label">Selected Files</label>
-                                <div class="col">
-                                    <div class="list-group list-group-flush" id="selectedFilesList"></div>
-                                </div>
-                            </div>
-                            <div class="mb-3 row">
-                                <label for="projectCost" class="col-3 col-form-label required">Project Cost</label>
-                                <div class="col">
-                                    <input type="number" id="projectCost" name="projectCost" class="form-control step-one-input" placeholder="Enter project cost" pattern="\d+(\.\d{1,2})?">
-                                </div>
-                            </div>
 
-                            <div class="mb-3 row">
-                                <label for="clientName" class="col-3 col-form-label required">Client Name</label>
-                                <div class="col">
-                                    <input type="text" id="clientName" name="clientName" class="form-control step-one-input" placeholder="Enter client name">
-                                </div>
-                            </div>
-                            <div class="mb-3 row">
-                                <label for="projectLocation" class="col-3 col-form-label required">Project
-                                    Location</label>
-                                <div class="col">
-                                    <input type="text" id="projectLocation" name="projectLocation" class="form-control step-one-input" placeholder="Enter project location">
-                                </div>
-                            </div>
-                            <div class="mb-3 row">
-                                <label for="projectDueDate" class="col-3 col-form-label required">Project Due
-                                    Date</label>
-                                <div class="col">
-                                    <input type="date" id="projectDueDate" name="projectDueDate" class="form-control step-one-input">
-                                </div>
-                            </div>
-                            <div class="mb-3 row">
-                                <div class="col">
-                                    <div class="btn btn-primary" onclick="addMoreOption()">Add More</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
-                                Cancel
-                            </a>
-                            <div class="btn btn-success step-one-next">Next</div>
-                        </div>
-                    </div>
-                    <div id="step2" class="form-step">
-                        <h5 class="modal-title">Workers Details</h5>
-                        <div class="modal-body">
-                            <div class="btn btn-warning" onclick="removeWorker()">Remove Worker</div>
-                            <div class="btn btn-primary" onclick="addWorker(event)">Add Worker</div>
-                        </div>
-                        <div id="workerFormsContainer" style="height: 415px; overflow: hidden; overflow-y: scroll;">
-                            <div class="worker-form">
-                                <div class="mb-3 row">
-                                    <label for="workerName" class="col-3 col-form-label required">Name</label>
-                                    <div class="col">
-                                        <input type="text" id="workerName" name="workerName[]" class="form-control worker-input" placeholder="Enter Name">
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <label for="workerEmail" class="col-3 col-form-label required">Email
-                                        address</label>
-                                    <div class="col">
-                                        <input type="email" id="workerEmail" name="workerEmail[]" class="form-control worker-input" placeholder="Enter email">
-                                        <small class="form-hint">We'll never share your email with anyone else.</small>
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <label for="workerDesignation" class="col-3 col-form-label required">Designation</label>
-                                    <div class="col">
-                                        <input type="text" id="workerDesignation" name="workerDesignation[]" class="form-control worker-input" placeholder="Enter Designation">
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <label for="workerPhone" class="col-3 col-form-label required">Phone</label>
-                                    <div class="col">
-                                        <input type="number" id="workerPhone" name="workerPhone[]" class="form-control worker-input" placeholder="Phone">
-                                    </div>
-                                </div>
-                                <hr>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
-                                Cancel
-                            </a>
-                            <div class="btn btn-warning" onclick="prevStep()">Previous</div>
-                            <button class="btn btn-success worker-next">Next</button>
-                        </div>
-                    </div>
-                    <div id="step3" class="form-step">
-                        <div id="preloader" class="loading-screen">
-                            <div class="loading-spinner"></div>
-                        </div>
-                        <div class="empty">
-                            <p class="empty-title">You Want To ?</p>
-                            <div class="empty-action">
-                                <button class="btn btn-primary" onclick="submitForm()" id="projectaddadmin"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-device-floppy" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" />
-                                        <path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                                        <path d="M14 4l0 4l-6 0l0 -4" />
-                                    </svg>Save Project</button>
-                                <button class="btn btn-success" onclick="startProject()"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-player-play-filled" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z" stroke-width="0" fill="currentColor" />
-                                    </svg>Start Project</button>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
-                                Cancel
-                            </a>
-                            <button class="btn btn-warning" onclick="prevStep()">Previous</button>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-<div class="modal modal-blur fade" id="modal-project" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modal-project-title">Project Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" id="modal-project-body">
-                <!-- Project details content will be loaded here -->
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-<script>
-    $(document).ready(function() {
-        $('.chat-page').on('click', function() {
-            if ($('.renderchatpage').is(':visible')) {
-                hideChatPage();
-            } else {
-                loadChatPage();
-            }
-        });
+var conn = new WebSocket('ws://127.0.0.1:8090/?token={{ auth()->user()->token }}');
 
-        function loadChatPage() {
-            $.ajax({
-                url: '/admin/chat',
-                method: 'GET',
-                success: function(response) {
-                    $('.renderchatpage').html(response).show();
-                },
-                error: function(error) {
-                    console.error('Error loading chat page:', error);
+var from_user_id = "{{ Auth::user()->id }}";
+
+var to_user_id = "";
+
+conn.onopen = function(e){
+
+	console.log("Connection established!");
+
+	load_unconnected_user(from_user_id);
+
+	// load_unread_notification(from_user_id);
+
+	load_connected_chat_user(from_user_id);
+
+};
+
+conn.onmessage = function(e){
+
+	var data = JSON.parse(e.data);
+
+	if(data.image_link)
+	{
+		//Display Code for uploaded Image
+
+		document.getElementById('message_area').innerHTML = `<img src="{{ asset('images/`+data.image_link+`') }}" class="img-thumbnail img-fluid" />`;
+	}
+
+	if(data.status)
+	{
+		var online_status_icon = document.getElementsByClassName('online_status_icon');
+
+		for(var count = 0; count < online_status_icon.length; count++)
+		{
+			if(online_status_icon[count].id == 'status_'+data.id)
+			{
+				if(data.status == 'Online')
+				{
+					online_status_icon[count].classList.add('text-success');
+
+					online_status_icon[count].classList.remove('text-danger');
+
+					document.getElementById('last_seen_'+data.id+'').innerHTML = 'Online';
+				}
+				else
+				{
+					online_status_icon[count].classList.add('text-danger');
+
+					online_status_icon[count].classList.remove('text-success');
+
+					document.getElementById('last_seen_'+data.id+'').innerHTML = data.last_seen;
+				}
+			}
+		}
+	}
+
+	if(data.response_load_unconnected_user || data.response_search_user)
+	{
+		var html = '';
+
+		if(data.data.length > 0)
+		{
+			html += '<ul class="list-group">';
+
+			for(var count = 0; count < data.data.length; count++)
+			{
+				var user_image = '';
+
+				if(data.data[count].user_image != '')
+				{
+					user_image = `<img src="{{ asset('images/') }}/`+data.data[count].user_image+`" width="40" class="rounded-circle" />`;
+				}
+				else
+				{
+					user_image = `<img src="{{ asset('images/no-image.jpg') }}" width="40" class="rounded-circle" />`
+				}
+
+				html += `
+				<li class="list-group-item">
+					<div class="row">
+						<div class="col col-9">`+user_image+`&nbsp;`+data.data[count].name+`</div>
+						<div class="col col-3">
+							<button type="button" name="send_request" class="btn btn-primary btn-sm float-end" onclick="send_request(this, `+from_user_id+`, `+data.data[count].id+`)"><i class="fas fa-paper-plane"></i></button>
+						</div>
+					</div>
+				</li>
+				`;
+			}
+
+			html += '</ul>';
+		}
+		else
+		{
+			html = 'No User Found';
+		}
+
+		document.getElementById('search_people_area').innerHTML = html;
+	}
+
+	if(data.response_from_user_chat_request)
+	{
+		search_user(from_user_id, document.getElementById('search_people').value);
+
+		load_unread_notification(from_user_id);
+	}
+
+	if(data.response_to_user_chat_request)
+	{
+		load_unread_notification(data.user_id);
+	}
+
+	if(data.response_load_notification)
+	{
+		var html = '';
+
+		for(var count = 0; count < data.data.length; count++)
+		{
+			var user_image = '';
+
+			if(data.data[count].user_image != '')
+			{
+				user_image = `<img src="{{ asset('images/') }}/`+data.data[count].user_image+`" width="40" class="rounded-circle" />`;
+			}
+			else
+			{
+				user_image = `<img src="{{ asset('images/no-image.jpg') }}" width="40" class="rounded-circle" />`;
+			}
+
+			html += `
+			<li class="list-group-item">
+				<div class="row">
+					<div class="col col-8">`+user_image+`&nbsp;`+data.data[count].name+`</div>
+					<div class="col col-4">
+			`;
+			if(data.data[count].notification_type == 'Send Request')
+			{
+				if(data.data[count].status == 'Pending')
+				{
+					html += '<button type="button" name="send_request" class="btn btn-warning btn-sm float-end">Request Send</button>';
+				}
+				else
+				{
+					html += '<button type="button" name="send_request" class="btn btn-danger btn-sm float-end">Request Rejected</button>';
+				}
+			}
+			else
+			{
+				if(data.data[count].status == 'Pending')
+				{
+					html += '<button type="button" class="btn btn-danger btn-sm float-end" onclick="process_chat_request('+data.data[count].id+', '+data.data[count].from_user_id+', '+data.data[count].to_user_id+', `Reject`)"><i class="fas fa-times"></i></button>&nbsp;';
+					html += '<button type="button" class="btn btn-success btn-sm float-end" onclick="process_chat_request('+data.data[count].id+', '+data.data[count].from_user_id+', '+data.data[count].to_user_id+', `Approve`)"><i class="fas fa-check"></i></button>';
+				}
+				else
+				{
+					html += '<button type="button" name="send_request" class="btn btn-danger btn-sm float-end">Request Rejected</button>';
+				}
+			}
+
+			html += `
+					</div>
+				</div>
+			</li>
+			`;
+		}
+
+		document.getElementById('notification_area').innerHTML = html;
+	}
+
+	if(data.response_process_chat_request)
+	{
+		load_unread_notification(data.user_id);
+
+		load_connected_chat_user(data.user_id);
+	}
+
+	if(data.response_connected_chat_user)
+	{
+		var html = '<div class="list-group">';
+
+		if(data.data.length > 0)
+		{
+			for(var count = 0; count < data.data.length; count++)
+			{
+				html += `
+				<a href="#" class="list-group-item d-flex justify-content-between align-items-start" onclick="make_chat_area(`+data.data[count].id+`, '`+data.data[count].name+`'); load_chat_data(`+from_user_id+`, `+data.data[count].id+`); ">
+					<div class="ms-2 me-auto">
+				`;
+
+				var last_seen = '';
+
+				if(data.data[count].user_status == 'Online')
+				{
+					html += '<span class="text-success online_status_icon" id="status_'+data.data[count].id+'"><i class="fas fa-circle"></i></span>';
+
+					last_seen = 'Online';
+				}
+				else
+				{
+					html += '<span class="text-danger online_status_icon" id="status_'+data.data[count].id+'"><i class="fas fa-circle"></i></span>';
+
+					last_seen = data.data[count].last_seen;
+				}
+
+				var user_image = '';
+
+				if(data.data[count].user_image != '')
+				{
+					user_image = `<img src="{{ asset('images/') }}/`+data.data[count].user_image+`" width="35" class="rounded-circle" />`;
+				}
+				else
+				{
+					user_image = `<img src="{{ asset('images/no-image.jpg') }}" width="35" class="rounded-circle" />`;
+				}
+
+
+
+				html += `
+						&nbsp; `+user_image+`&nbsp;<b>`+data.data[count].name+`</b>
+						<div class="text-right"><small class="text-muted last_seen" id="last_seen_`+data.data[count].id+`">`+last_seen+`</small></div>
+					</div>
+					<span class="user_unread_message" data-id="`+data.data[count].id+`" id="user_unread_message_`+data.data[count].id+`"></span>
+				</a>
+				`;
+			}
+		}
+		else
+		{
+			html += 'No User Found';
+		}
+
+		html += '</div>';
+
+		document.getElementById('user_list').innerHTML = html;
+
+		check_unread_message();
+	}
+
+	if(data.message)
+	{
+		var html = '';
+
+		if(data.from_user_id == from_user_id)
+		{
+
+			var icon_style = '';
+
+			if(data.message_status == 'Not Send')
+			{
+				icon_style = '<span id="chat_status_'+data.chat_message_id+'" class="float-end"><i class="fas fa-check text-muted"></i></span>';
+			}
+			if(data.message_status == 'Send')
+			{
+				icon_style = '<span id="chat_status_'+data.chat_message_id+'" class="float-end"><i class="fas fa-check-double text-muted"></i></span>';
+			}
+
+			if(data.message_status == 'Read')
+			{
+				icon_style = '<span class="text-primary float-end" id="chat_status_'+data.chat_message_id+'"><i class="fas fa-check-double"></i></span>';
+			}
+
+			html += `
+			<div class="row">
+				<div class="col col-3">&nbsp;</div>
+				<div class="col col-9 alert alert-success text-dark shadow-sm">
+					`+data.message+ icon_style +`
+				</div>
+			</div>
+			`;
+		}
+		else
+		{
+			if(to_user_id != '')
+			{
+				html += `
+				<div class="row">
+					<div class="col col-9 alert alert-light text-dark shadow-sm">
+					`+data.message+`
+					</div>
+				</div>
+				`;
+
+				update_message_status(data.chat_message_id, from_user_id, to_user_id, 'Read');
+			}
+			else
+			{
+				var count_unread_message_element = document.getElementById('user_unread_message_'+data.from_user_id+'');
+            	if(count_unread_message_element)
+            	{
+	            	var count_unread_message = count_unread_message_element.textContent;
+	            	if(count_unread_message == '')
+	            	{
+	            		count_unread_message = parseInt(0) + 1;
+	            	}
+	            	else
+	            	{
+	            		count_unread_message = parseInt(count_unread_message) + 1;
+	            	}
+	            	count_unread_message_element.innerHTML = '<span class="badge bg-primary rounded-pill">'+count_unread_message+'</span>';
+
+	            	update_message_status(data.chat_message_id, data.from_user_id, data.to_user_id, 'Send');
+	            }
+			}
+
+		}
+
+		if(html != '')
+		{
+			var previous_chat_element = document.querySelector('#chat_history');
+
+			var chat_history_element = document.querySelector('#chat_history');
+
+			chat_history_element.innerHTML = previous_chat_element.innerHTML + html;
+			scroll_top();
+		}
+
+	}
+
+	if(data.chat_history)
+	{
+		var html = '';
+
+		for(var count = 0; count < data.chat_history.length; count++)
+		{
+			if(data.chat_history[count].from_user_id == from_user_id)
+			{
+				var icon_style = '';
+
+				if(data.chat_history[count].message_status == 'Not Send')
+				{
+					icon_style = '<span id="chat_status_'+data.chat_history[count].id+'" class="float-end"><i class="fas fa-check text-muted"></i></span>';
+				}
+
+				if(data.chat_history[count].message_status == 'Send')
+				{
+					icon_style = '<span id="chat_status_'+data.chat_history[count].id+'" class="float-end"><i class="fas fa-check-double text-muted"></i></span>';
+				}
+
+				if(data.chat_history[count].message_status == 'Read')
+				{
+					icon_style = '<span class="text-primary float-end" id="chat_status_'+data.chat_history[count].id+'"><i class="fas fa-check-double"></i></span>';
+				}
+
+				html +=`
+				<div class="row">
+					<div class="col col-3">&nbsp;</div>
+					<div class="col col-9 alert alert-success text-dark shadow-sm">
+					`+data.chat_history[count].chat_message+ icon_style + `
+					</div>
+				</div>
+				`;
+
+
+			}
+			else
+			{
+				if(data.chat_history[count].message_status != 'Read')
+				{
+					update_message_status(data.chat_history[count].id, data.chat_history[count].from_user_id, data.chat_history[count].to_user_id, 'Read');
+				}
+
+				html += `
+				<div class="row">
+					<div class="col col-9 alert alert-light text-dark shadow-sm">
+					`+data.chat_history[count].chat_message+`
+					</div>
+				</div>
+				`;
+
+				var count_unread_message_element = document.getElementById('user_unread_message_'+data.chat_history[count].from_user_id+'');
+
+                if(count_unread_message_element)
+                {
+                	count_unread_message_element.innerHTML = '';
                 }
-            });
-        }
+			}
+		}
 
-        function hideChatPage() {
-            $('.renderchatpage').hide();
-        }
+		document.querySelector('#chat_history').innerHTML = html;
 
-    });
+		scroll_top();
+	}
 
-    function submitForm() {
-        event.preventDefault();
-        $('#preloader').show();
-        var formData = new FormData($('#projectformadmin')[0]);
-        var clonedWorkers = $('.worker-form:visible').map(function() {
-            return {
-                name: $(this).find('[name="workerName[]"]').val(),
-                email: $(this).find('[name="workerEmail[]"]').val(),
-                designation: $(this).find('[name="workerDesignation[]"]').val(),
-                phone: $(this).find('[name="workerPhone[]"]').val(),
-            };
-        }).get();
-        formData.append('status', 0);
-        $.ajax({
-            type: 'POST',
-            url: '/admin/projectsave',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function(response) {
-                $('#preloader').hide();
-                if (response.success) {
-                    Swal.fire({
-                        title: 'Success',
-                        text: response.message,
-                        icon: 'success',
-                    }).then(function() {
-                        location.reload();
-                    });
-                } else {
-                    var errorMessage = response.message ||
-                        'Form submission failed. Please fix the errors and try again.';
-                    Swal.fire({
-                        title: 'Error',
-                        text: errorMessage,
-                        icon: 'error',
-                    });
-                }
-            },
-            error: function(error) {
-                $('#preloader').hide();
-                Swal.fire({
-                    title: 'Error',
-                    text: 'Form submission failed. Please try again.',
-                    icon: 'error',
-                });
-                console.error(error);
-            },
-        });
-    }
+	if(data.update_message_status)
+	{
+		var chat_status_element = document.querySelector('#chat_status_'+data.chat_message_id+'');
 
-    function startProject() {
-        event.preventDefault();
-        $('#preloader').show();
-        var formData = new FormData($('#projectformadmin')[0]);
-        var clonedWorkers = $('.worker-form:visible').map(function() {
-            return {
-                name: $(this).find('[name="workerName[]"]').val(),
-                email: $(this).find('[name="workerEmail[]"]').val(),
-                designation: $(this).find('[name="workerDesignation[]"]').val(),
-                phone: $(this).find('[name="workerPhone[]"]').val(),
-            };
-        }).get();
-        formData.append('status', 1);
-        $.ajax({
-            type: 'POST',
-            url: '/admin/projectsave',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function(response) {
-                $('#preloader').hide();
-                if (response.success) {
-                    Swal.fire({
-                        title: 'Success',
-                        text: response.message,
-                        icon: 'success',
-                    }).then(function() {
-                        location.reload();
-                    });
-                } else {
-                    var errorMessage = response.message ||
-                        'Form submission failed. Please fix the errors and try again.';
-                    Swal.fire({
-                        title: 'Error',
-                        text: errorMessage,
-                        icon: 'error',
-                    });
-                }
-            },
-            error: function(error) {
-                $('#preloader').hide();
-                Swal.fire({
-                    title: 'Error',
-                    text: 'Form submission failed. Please try again.',
-                    icon: 'error',
-                });
-                console.error(error);
-            },
-        });
-    }
+		if(chat_status_element)
+		{
+			if(data.update_message_status == 'Read')
+			{
+				chat_status_element.innerHTML = '<i class="fas fa-check-double text-primary"></i>';
+			}
+			if(data.update_message_status == 'Send')
+			{
+				chat_status_element.innerHTML = '<i class="fas fa-check-double text-muted"></i>';
+			}
+		}
 
-    function addWorker() {
-        var clonedForm = document.querySelector('.worker-form').cloneNode(true);
-        clonedForm.classList.remove('worker-form');
-        clonedForm.style.display = 'block';
-        if (!projectWorkerForms[projectName]) {
-            projectWorkerForms[projectName] = [];
-        }
-        projectWorkerForms[projectName].push(clonedForm);
-        document.getElementById('workerFormsContainer').appendChild(clonedForm);
-        updateRemoveButtonVisibility();
-    }
+		if(data.unread_msg)
+		{
+			var count_unread_message_element = document.getElementById('user_unread_message_'+data.from_user_id+'');
 
+			if(count_unread_message_element)
+			{
+				var count_unread_message = count_unread_message_element.textContent;
 
+				if(count_unread_message == '')
+				{
+					count_unread_message = parseInt(0) + 1;
+				}
+				else
+				{
+					count_unread_message = parseInt(count_unread_message) + 1;
+				}
 
-    function removeWorker() {
-        const forms = projectWorkerForms[projectName];
-        if (forms && forms.length > 0) {
-            const removedForm = forms.pop();
-            removedForm.remove();
-            updateRemoveButtonVisibility();
-        }
-    }
+				count_unread_message_element.innerHTML = '<span class="badge bg-danger rounded-pill">'+count_unread_message+'</span>';
+			}
+		}
+	}
+};
 
-    function updateRemoveButtonVisibility() {
-        const forms = projectWorkerForms[projectName];
-        const removeButton = document.querySelector('.btn-warning[onclick="removeWorker()"]');
+function scroll_top()
+{
+    document.querySelector('#chat_history').scrollTop = document.querySelector('#chat_history').scrollHeight;
+}
 
-        if (forms && forms.length > 0) {
-            removeButton.removeAttribute('disabled');
-        } else {
-            removeButton.setAttribute('disabled', 'disabled');
-        }
-    }
-    document.addEventListener('DOMContentLoaded', function() {
-        document.querySelector('.step-one-next').addEventListener('click', function(event) {
-            event.preventDefault();
-            const inputFields = document.querySelectorAll('.step-one-input');
-            let isValid = true;
-            inputFields.forEach(input => {
-                const value = input.value.trim();
-                if (!value) {
-                    showErrorMessage(input, 'This field is required.');
-                    isValid = false;
-                } else {
-                    hideErrorMessage(input);
-                }
-            });
-            if (isValid) {
-                const errorMessages = document.querySelectorAll('.text-danger');
-                if (errorMessages.length === 0) {
-                    nextStep();
-                }
-            }
-        });
+function load_unconnected_user(from_user_id)
+{
+	var data = {
+		from_user_id : from_user_id,
+		type : 'request_load_unconnected_user'
+	};
 
-        function showErrorMessage(input, message) {
-            const errorContainer = document.createElement('div');
-            errorContainer.classList.add('text-danger', 'mt-1');
-            errorContainer.textContent = message;
-            const existingError = input.parentElement.querySelector('.text-danger');
-            if (existingError) {
-                existingError.textContent = message;
-            } else {
-                input.parentElement.appendChild(errorContainer);
-            }
-        }
+	conn.send(JSON.stringify(data));
+}
 
-        function hideErrorMessage(input) {
-            const existingError = input.parentElement.querySelector('.text-danger');
-            if (existingError) {
-                existingError.remove();
-            }
-        }
-    });
-    const workerNextButtons = document.querySelectorAll('.worker-next');
-    workerNextButtons.forEach(button => {
-        button.addEventListener('click', function(event) {
-            event.preventDefault();
-            const workerForm = button.closest('.form-step');
-            const workerInputFields = workerForm.querySelectorAll('.worker-input');
-            let isValidWorker = true;
+function search_user(from_user_id, search_query)
+{
+	if(search_query.length > 0)
+	{
+		var data = {
+			from_user_id : from_user_id,
+			search_query : search_query,
+			type : 'request_search_user'
+		};
 
-            workerInputFields.forEach(input => {
-                const value = input.value.trim();
-                if (!value) {
-                    showErrorMessage(input, 'This field is required.');
-                    isValidWorker = false;
-                } else {
-                    hideErrorMessage(input);
-                }
-            });
-            if (isValidWorker) {
-                const errorMessages = workerForm.querySelectorAll('.text-danger');
-                if (errorMessages.length === 0) {
+		conn.send(JSON.stringify(data));
+	}
+	else
+	{
+		load_unconnected_user(from_user_id);
+	}
+}
 
-                    nextStep();
-                }
-            }
-        });
-    });
+function send_request(element, from_user_id, to_user_id)
+{
+	var data = {
+		from_user_id : from_user_id,
+		to_user_id : to_user_id,
+		type : 'request_chat_user'
+	};
 
-    function showErrorMessage(input, message) {
-        const errorContainer = document.createElement('div');
-        errorContainer.classList.add('text-danger', 'mt-1');
-        errorContainer.textContent = message;
-        const existingError = input.parentElement.querySelector('.text-danger');
-        if (existingError) {
-            existingError.textContent = message;
-        } else {
-            input.parentElement.appendChild(errorContainer);
-        }
-    }
+	element.disabled = true;
 
-    function hideErrorMessage(input) {
-        const existingError = input.parentElement.querySelector('.text-danger');
-        if (existingError) {
-            existingError.remove();
-        }
-    }
+	conn.send(JSON.stringify(data));
+}
 
-    let projectWorkerForms = {};
-    const projectName = 'project1';
+function load_unread_notification(user_id)
+{
+	var data = {
+		user_id : user_id,
+		type : 'request_load_unread_notification'
+	};
 
-    function displaySelectedFiles() {
-        var fileInput = document.getElementById('projectAttachment');
-        var selectedFilesContainer = document.getElementById('selectedFilesList');
-        selectedFilesContainer.innerHTML = '';
+	conn.send(JSON.stringify(data));
 
-        for (var i = 0; i < fileInput.files.length; i++) {
-            var listItem = document.createElement('div');
-            listItem.classList.add('list-group-item', 'list-group-item-action', 'd-flex', 'justify-content-between',
-                'align-items-center');
+}
 
-            var fileNameDiv = document.createElement('div');
-            fileNameDiv.textContent = fileInput.files[i].name;
-            listItem.appendChild(fileNameDiv);
+function process_chat_request(chat_request_id, from_user_id, to_user_id, action)
+{
+	var data = {
+		chat_request_id : chat_request_id,
+		from_user_id : from_user_id,
+		to_user_id : to_user_id,
+		action : action,
+		type : 'request_process_chat_request'
+	};
 
-            var deleteButton = document.createElement('button');
-            deleteButton.classList.add('btn', 'btn-danger', 'btn-sm');
-            deleteButton.innerHTML = '&times;';
-            deleteButton.onclick = function(index) {
-                return function() {
-                    removeFile(index);
-                };
-            }(i);
+	conn.send(JSON.stringify(data));
+}
 
-            listItem.appendChild(deleteButton);
-            selectedFilesContainer.appendChild(listItem);
-        }
-    }
+function load_connected_chat_user(from_user_id)
+{
+	var data = {
+		from_user_id : from_user_id,
+		type : 'request_connected_chat_user'
+	};
 
-    function removeFile(index) {
-        var fileInput = document.getElementById('projectAttachment');
-        fileInput.value = '';
-        displaySelectedFiles();
-    }
+	conn.send(JSON.stringify(data));
+}
 
-    function addMoreOption() {
-        var newOptionDiv = document.createElement('div');
-        newOptionDiv.classList.add('mb-3', 'row', 'position-relative');
-        var labelDiv = document.createElement('label');
-        labelDiv.classList.add('col-3', 'col-form-label', 'required');
-        labelDiv.textContent = 'New Field';
-        var inputDiv = document.createElement('div');
-        inputDiv.classList.add('col');
-        var inputField = document.createElement('input');
-        inputField.setAttribute('type', 'text');
-        inputField.setAttribute('name', 'newfield[]');
-        inputField.classList.add('form-control');
-        inputField.setAttribute('placeholder', 'Enter new field');
-        inputDiv.appendChild(inputField);
-        var deleteButton = document.createElement('button');
-        deleteButton.classList.add('btn', 'btn-danger', 'btn-sm');
-        deleteButton.style.width = '50px';
-        deleteButton.innerHTML =
-            '<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-minus" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l6 0" /></svg>'; // Font Awesome trash icon
-        deleteButton.onclick = function() {
-            newOptionDiv.remove();
-        };
-        newOptionDiv.appendChild(labelDiv);
-        newOptionDiv.appendChild(inputDiv);
-        newOptionDiv.appendChild(deleteButton);
-        document.querySelector('#dynamicFields').appendChild(newOptionDiv);
-    }
-    let currentStep = 1;
+function make_chat_area(user_id, to_user_name)
+{
+	var html = `
+	<div id="chat_history"></div>
+	<div class="input-group mb-3">
+		<div id="message_area" class="form-control" contenteditable style="min-height:125px; border:1px solid #ccc; border-radius:5px;"></div>
+		<label class="btn btn-warning" style="line-height:125px;">
+			<i class="fas fa-upload"></i> <input type="file" id="browse_image" onchange="upload_image()" hidden />
+		</label>
+		<button type="button" class="btn btn-success" id="send_button" onclick="send_chat_message()"><i class="fas fa-paper-plane"></i></button>
+	</div>
+	`;
 
-    function showStep(stepNumber) {
-        document.querySelectorAll('.form-step').forEach(step => {
-            step.classList.remove('active');
-        });
-        document.getElementById(`step${stepNumber}`).classList.add('active');
-    }
+	document.getElementById('chat_area').innerHTML = html;
 
-    function nextStep() {
-        if (currentStep < 3) {
-            currentStep++;
-            showStep(currentStep);
-        }
-    }
+	document.getElementById('chat_header').innerHTML = 'Chat with <b>'+to_user_name+'</b>';
 
-    function prevStep() {
-        if (currentStep > 1) {
-            currentStep--;
-            showStep(currentStep);
-        }
-    }
-    $(document).ready(function() {
-        $('#saveFolderBtn').on('click', function() {
-            var folderName = $('#folderName').val();
-            $.ajaxSetup({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                }
-            });
-            $.ajax({
-                type: 'POST',
-                url: '/admin/newfolder',
-                data: {
-                    folderName: folderName
-                },
-                success: function(response) {
-                    if (response.success) {
-                        Swal.fire('Success', response.message, 'success').then(function() {
-                            location.reload();
-                        });
-                    }
-                    $('#modal-small').modal('hide');
-                },
-                error: function(response) {
-                    Swal.fire('Error', response.responseJSON.message, 'error');
-                    console.error('Error:', response);
-                }
-            });
-        });
-        $('#saveteamBtn').on('click', function() {
-            var teamName = $('#teamName').val();
-            $.ajaxSetup({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                }
-            });
-            $.ajax({
-                type: 'POST',
-                url: '/admin/newteam',
-                data: {
-                    teamName: teamName
-                },
-                success: function(response) {
-                    if (response.success) {
-                        Swal.fire('Success', response.message, 'success').then(function() {
-                            location.reload();
-                        });
-                    }
-                    $('#modal-small').modal('hide');
-                },
-                error: function(response) {
-                    Swal.fire('Error', response.responseJSON.message, 'error');
-                    console.error('Error:', response);
-                }
-            });
-        });
-        var modal2 = $('#modal-user-simple');
-        var adduserBtns = $('.adduser');
-        var userForm = $('#userForm');
-        var teamIdInput = $('#teamIdInput');
-        var userNameInput = $('#userNameInput');
-        var teamnametext = $('#teamnametext');
-        adduserBtns.click(function() {
-            var teamId = $(this).data('team-id');
-            var teamName = $(this).data('team-name');
-            teamIdInput.val(teamId);
-            teamnametext.text(teamName);
-            modal2.modal('show');
-        });
-        $('#saveprojectBtn2').click(function() {
-            var formData2 = new FormData(userForm[0]);
-            $.ajax({
-                url: '/admin/newteamuser',
-                method: 'POST',
-                data: formData2,
-                contentType: false,
-                processData: false,
-                success: function(response) {
-                    if (response.success) {
-                        Swal.fire('Success', response.message, 'success').then(function() {
-                            location.reload();
-                        });
-                    }
-                    modal2.modal('hide');
-                },
-                error: function(response) {
-                    Swal.fire('Error', response.responseJSON.message, 'error');
-                    console.error('Error:', response);
-                }
-            });
-        });
-        var modal = $('#modal-project-simple');
-        var addProjectBtns = $('.addproject');
-        var projectForm = $('#projectForm');
-        var folderIdInput = $('#folderIdInput');
-        var projectNameInput = $('#projectNameInput');
-        var foldernametext = $('#foldernametext');
-        addProjectBtns.click(function() {
-            var folderId = $(this).data('folder-id');
-            var folderName = $(this).data('folder-name');
-            folderIdInput.val(folderId);
-            foldernametext.text(folderName);
-            modal.modal('show');
-        });
-        $('#saveprojectBtn').click(function() {
-            var formData = new FormData(projectForm[0]);
-            $.ajax({
-                url: '/admin/newproject',
-                method: 'POST',
-                data: formData,
-                contentType: false,
-                processData: false,
-                success: function(response) {
-                    if (response.success) {
-                        Swal.fire('Success', response.message, 'success').then(function() {
-                            location.reload();
-                        });
-                    }
-                    modal.modal('hide');
-                },
-                error: function(response) {
-                    Swal.fire('Error', response.responseJSON.message, 'error');
-                    console.error('Error:', response);
-                }
-            });
-        });
-    });
-</script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var firstTab = document.querySelector('.nav-link[data-bs-toggle="tab"]');
-        firstTab.classList.add('show', 'active');
-        var firstTabContent = document.querySelector(firstTab.getAttribute('href'));
-        firstTabContent.classList.add('show', 'active');
-    });
-    $(document).ready(function() {
-        $(".btn-action2").click(function() {
-            $(this).closest('.card').find('.silder-body').slideToggle();
-        });
-    });
+	document.getElementById('close_chat_area').innerHTML = '<button type="button" id="close_chat" class="btn btn-danger btn-sm float-end" onclick="close_chat();"><i class="fas fa-times"></i></button>';
 
+	to_user_id = user_id;
+}
 
+function close_chat()
+{
+	document.getElementById('chat_header').innerHTML = 'Chat Area';
 
-    $(document).ready(function() {
-        loadProjects();
+	document.getElementById('close_chat_area').innerHTML = '';
 
-        function loadProjects(page = 1) {
-            $.ajax({
-                url: '/admin/projects?page=' + page,
-                method: 'GET',
-                success: function(data) {
-                    $('#projectTableContainer').html(data.table);
-                    $('#paginationContainer').html(data.pagination);
-                },
-                error: function(error) {
-                    console.error('Error loading projects:', error);
-                }
-            });
-        }
+	document.getElementById('chat_area').innerHTML = '';
 
-        $(document).on('click', '.pagination a', function(e) {
-            e.preventDefault();
-            var page = $(this).attr('href').split('page=')[1];
-            loadProjects(page);
-        });
-    });
+	to_user_id = '';
+}
+
+function send_chat_message()
+{
+	document.querySelector('#send_button').disabled = true;
+
+	var message = document.getElementById('message_area').innerHTML.trim();
+
+	var data = {
+		message : message,
+		from_user_id : from_user_id,
+		to_user_id : to_user_id,
+		type : 'request_send_message'
+	};
+
+	conn.send(JSON.stringify(data));
+
+	document.querySelector('#message_area').innerHTML = '';
+
+	document.querySelector('#send_button').disabled = false;
+}
+
+function load_chat_data(from_user_id, to_user_id)
+{
+	var data = {
+		from_user_id : from_user_id,
+		to_user_id : to_user_id,
+		type : 'request_chat_history'
+	};
+
+	conn.send(JSON.stringify(data));
+}
+
+function update_message_status(chat_message_id, from_user_id, to_user_id, chat_message_status)
+{
+	var data = {
+		chat_message_id : chat_message_id,
+		from_user_id : from_user_id,
+		to_user_id : to_user_id,
+		chat_message_status : chat_message_status,
+		type : 'update_chat_status'
+	};
+
+	conn.send(JSON.stringify(data));
+}
+
+function check_unread_message()
+{
+	var unread_element = document.getElementsByClassName('user_unread_message');
+
+	for(var count = 0; count < unread_element.length; count++)
+	{
+		var temp_user_id = unread_element[count].dataset.id;
+
+		var data = {
+			from_user_id : from_user_id,
+			to_user_id : to_user_id,
+			type : 'check_unread_message'
+		};
+
+		conn.send(JSON.stringify(data));
+	}
+}
+
+function upload_image()
+{
+	var file_element = document.getElementById('browse_image').files[0];
+
+	var file_name = file_element.name;
+
+	var file_extension = file_name.split('.').pop().toLowerCase();
+
+	var allowed_extension = ['png', 'jpg'];
+
+	if(allowed_extension.indexOf(file_extension) == -1)
+	{
+		alert("Invalid Image File");
+
+		return false;
+	}
+
+	var file_reader = new FileReader();
+
+	var file_raw_data = new ArrayBuffer();
+
+	file_reader.loadend = function()
+	{
+
+	}
+
+	file_reader.onload = function(event){
+
+		file_raw_data = event.target.result;
+
+		conn.send(file_raw_data);
+	}
+
+	file_reader.readAsArrayBuffer(file_element);
+}
+
 </script>
 @endsection
