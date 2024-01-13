@@ -206,7 +206,7 @@
 
         function loadChatPage() {
             $.ajax({
-                url: '/admin/chat/' + currentProjectId,
+                url: '/chat/' + currentProjectId,
                 method: 'GET',
                 success: function(response) {
                     $('#modal-chat').modal('show');
@@ -226,7 +226,7 @@
     $('.projectdetails').on('click', function() {
         var projectId = $(this).data('project-id');
         $.ajax({
-            url: '/admin/get-project-details/' + projectId,
+            url: '/get-project-details/' + projectId,
             type: 'GET',
             dataType: 'json',
             success: function(data) {

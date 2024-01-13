@@ -34,8 +34,10 @@ Route::middleware(['auth', 'user-access:user'])->group(function () {
 
     Route::get('/getfilter', [HomeController::class, 'getfilterusers'])->name('getfilter');
     Route::get('/projectsalluser', [HomeController::class, 'getProjectsalluser']);
-
-
+    Route::get('get-project-details/{projectId}', [HomeController::class, 'getProjectDetailsuser'])->name('getProjectDetails');
+    Route::get('/chat/{id}', [HomeController::class, 'userchat'])->name('chat');
+    Route::post('/send-messageuser', [MessageController::class, 'sendMessageuser'])->name('sendMessageuser');
+Route::get('/get-messagesuser/{proId}', [MessageController::class, 'getMessagesuser'])->name('getMessagesuser');
 });
 
 
@@ -63,6 +65,7 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/admin/get-project-details/{projectId}', [HomeController::class, 'getProjectDetails'])->name('admin.getProjectDetails');
     Route::post('/send-message', [MessageController::class, 'sendMessage'])->name('sendMessage');
 Route::get('/get-messages/{proId}', [MessageController::class, 'getMessages'])->name('getMessages');
+Route::get('/get-new-messages-count/{proId}', [MessageController::class, 'getNewMessagesCount'])->name('getNewMessagesCount');
 
 
 });

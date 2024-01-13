@@ -108,13 +108,15 @@
             var chatBubbles = $('.chat-bubbles');
             chatBubbles.empty();
             data.messages.forEach(function(message) {
+                console.log(message);
+
                 var chatItem = $('<div class="chat-item"></div>');
                 var chatBubble;
                 if (message.from_user_id === {{ $admin->id }}) {
                     chatBubble = $('<div class="chat-bubble chat-bubble-me"></div>');
                     var chatBubbleTitle = $('<div class="chat-bubble-title"></div>');
                     var chatBubbleDate = $('<div class="col-auto chat-bubble-date">' + formatChatDate(
-                        message.from_user_id) + '</div>');
+                        message.created_at) + '</div>');
                     chatBubbleTitle.append($('<div class="row"></div>').append(chatBubbleDate));
                     chatBubble.append(chatBubbleTitle);
                 } else {
@@ -123,13 +125,14 @@
                     var chatBubbleAuthor = $('<div class="col chat-bubble-author">' + message
                         .sender_name + '</div>');
                     var chatBubbleDate = $('<div class="col-auto chat-bubble-date">' + formatChatDate(
-                        message.from_user_id) + '</div>');
+                        message.created_at) + '</div>');
                     chatBubbleTitle.append($('<div class="row"></div>').append(chatBubbleAuthor,
                         chatBubbleDate));
                     chatBubble.append(chatBubbleTitle);
                 }
                 var chatBubbleBody = $('<div class="chat-bubble-body"></div>');
-                chatBubbleBody.append('<p>' + message.chat_message + '</p>');
+                chatBubbleBody.append('<p><strong>' + message.sender_name + ':</strong> ' + message
+                    .chat_message + '</p>');
                 chatBubble.append(chatBubbleBody);
                 chatItem.append(chatBubble);
                 chatBubbles.append(chatItem);
@@ -141,7 +144,16 @@
         var date = new Date(timestamp);
         return date.getHours() + ':' + ('0' + date.getMinutes()).slice(-2);
     }
-
-
     getMessages({{ $project_id }});
+    // function checkNewMessagesCount(proId) {
+    //     $.get('/get-new-messages-count/' + proId, function(count) {
+    //         if (count > 0) {
+    //             getMessages(proId);
+    //         }
+    //     });
+    // }
+    // var pollInterval = setInterval(function() {
+    //     checkNewMessagesCount({{ $project_id }});
+    // }, 1000);
+
 </script>

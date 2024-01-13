@@ -223,6 +223,9 @@
             $('#modal-chat').modal('hide');
         }
     });
+
+
+
     $('.projectdetails').on('click', function() {
         var projectId = $(this).data('project-id');
         $.ajax({

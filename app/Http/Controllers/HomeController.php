@@ -99,7 +99,7 @@ class HomeController extends Controller
             $projects = Project::whereIn('id', $projectIds)->paginate(3);
 
             if ($request->ajax()) {
-                $view = view('projects', ['tasks' => $projects])->render();
+                $view = view('userprojects', ['tasks' => $projects])->render();
                 $pagination = $projects->links('pagination::bootstrap-4')->toHtml();
                 return response()->json(['table' => $view, 'pagination' => $pagination]);
             }
@@ -188,6 +188,12 @@ class HomeController extends Controller
     public function chat(Request $request, $id)
     {
         return view('chat', [
+            'id' => $id,
+        ]);
+    }
+    public function userchat(Request $request, $id)
+    {
+        return view('userchat', [
             'id' => $id,
         ]);
     }
@@ -299,6 +305,24 @@ class HomeController extends Controller
 
 
     public function getProjectDetails($projectId)
+    {
+        try {
+            $project = Project::findOrFail($projectId);
+
+            return response()->json([
+                'projectName' => $project->name,
+                'project_details' => $project->project_details,
+                'project_code' => $project->project_code,
+                'project_location' => $project->project_location,
+                'project_cost' => $project->project_cost,
+                'client_name' => $project->client_name,
+                'project_due_date' => $project->project_due_date,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Project not found'], 404);
+        }
+    }
+    public function getProjectDetailsuser($projectId)
     {
         try {
             $project = Project::findOrFail($projectId);

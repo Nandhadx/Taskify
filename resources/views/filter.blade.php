@@ -273,7 +273,6 @@
         </div>
     </div>
 </div>
-
 <script>
     $(document).ready(function() {
         loadProjects();
@@ -286,7 +285,6 @@
 
             $('#filterCardBody').hide();
         });
-
         function loadProjects(page = 1) {
             $.ajax({
                 url: '/admin/projectsall?page=' + page,

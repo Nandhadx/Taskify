@@ -18,6 +18,8 @@ class Message extends Model
         'message_status',
         'created_at',
         'updated_at',
+        'sender_name',
+        'receive_name',
     ];
 
 }
