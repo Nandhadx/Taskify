@@ -159,7 +159,7 @@
                 </tr>
             </tbody>
             <tfoot>
-                <a href="#" data-project-id="{{ $task->id }}" class="btn chat-page text-white"
+                <a href="{{ route('userchat', ['id' => $task->id]) }}" class="btn text-white"
                     style="background-color: #6F1517">
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-messages"
                         width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"

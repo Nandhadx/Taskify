@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ProjectInvitation;
+use App\Models\Chat_request;
 
 
 class HomeController extends Controller
@@ -87,6 +88,9 @@ class HomeController extends Controller
     {
         return view('getfilteruser');
     }
+
+
+
     public function getProjectsAllUser(Request $request)
     {
         $user = Auth::user();
@@ -191,12 +195,12 @@ class HomeController extends Controller
             'id' => $id,
         ]);
     }
-    public function userchat(Request $request, $id)
-    {
-        return view('userchat', [
-            'id' => $id,
-        ]);
-    }
+    // public function userchat(Request $request, $id)
+    // {
+    //     return view('userchat', [
+    //         'id' => $id,
+    //     ]);
+    // }
 
     public function newfolder(Request $request)
     {
@@ -477,6 +481,11 @@ class HomeController extends Controller
                 $projectWorker->user_id = $worker->id;
                 $projectWorker->project_id = $project->id;
                 $projectWorker->save();
+                $chat_request = new Chat_request;
+                $chat_request->from_user_id = $user->id;
+                $chat_request->to_user_id = $worker->id;
+                $chat_request->status = 'Approve';
+                $chat_request->save();
             }
             DB::commit();
             return response()->json([
@@ -570,4 +579,29 @@ class HomeController extends Controller
             Log::error('Database error:', ['error' => $e->getMessage()]);
         }
     }
+
+    function userchat($projectId)
+    {
+        if (Auth::check()) {
+
+            return view('userprojectchat', [
+                'Projectid' => $projectId,
+            ]);
+        }
+
+        return redirect('login')->with('success', 'you are not allowed to access');
+    }
+
+    function adminchat($projectId)
+    {
+        if (Auth::check()) {
+            return view('adminprojectchat', [
+                'Projectid' => $projectId,
+            ]);
+        }
+
+        return redirect('login')->with('success', 'you are not allowed to access');
+    }
+
+
 }

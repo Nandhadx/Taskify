@@ -159,7 +159,7 @@
                 </tr>
             </tbody>
             <tfoot>
-                <a href="#" data-project-id="{{ $task->id }}" class="btn chat-page text-white"
+                <a href="{{ route('admin.adminchat', ['id' => $task->id]) }}" class="btn text-white"
                     style="background-color: #6F1517">
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-messages"
                         width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -170,6 +170,18 @@
                     </svg>
                     Chat Now
                 </a>
+
+                {{-- <a href="" data-project-id="{{ $task->id }}" class="btn chat-page text-white"
+                    style="background-color: #6F1517">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-messages"
+                        width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+                        fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                        <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
+                        <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
+                    </svg>
+                    Chat Now
+                </a> --}}
             </tfoot>
         </table>
     </div>
