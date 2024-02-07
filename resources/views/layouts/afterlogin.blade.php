@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -15,16 +16,20 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
     <style>
         @import url('https://rsms.me/inter/inter.css');
+
         :root {
             --tblr-font-sans-serif: 'Inter Var', -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif;
         }
+
         body {
             font-feature-settings: "cv03", "cv04", "cv11";
         }
+
         .height-tabs {
             min-height: 100vh;
         }
-        .hello{
+
+        .hello {
             position: absolute;
             height: 100px;
             left: 70px;
@@ -33,6 +38,7 @@
         }
     </style>
 </head>
+
 <body>
     <script src="./dist/js/demo-theme.min.js?1692870487"></script>
     <div class="page">
@@ -44,7 +50,8 @@
                 </button>
                 <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
                     <a class="navbar-brand" href="#">
-                        <img src="http://127.0.0.1:8000/dist/TEAMLITY FINAL LOGO-01.png" class="hello" height="50" alt="" >
+                        <img src="http://127.0.0.1:8000/dist/TEAMLITY FINAL LOGO-01.png" class="hello" height="50"
+                            alt="">
                     </a>
                 </h1>
                 <div class="navbar-nav flex-row order-md-last">
@@ -218,7 +225,8 @@
                                 <div class="mt-1 small text-secondary">UI Designer</div>
                             </div>
                         </a>
-                        <div class="dropdown-menu text-white dropdown-menu-end dropdown-menu-arrow" style="background-color: #6F1517;">
+                        <div class="dropdown-menu text-white dropdown-menu-end dropdown-menu-arrow"
+                            style="background-color: #6F1517;">
                             <a href="{{ route('login') }}" class="dropdown-item"></a>
                             <a href="{{ route('register') }}" class="dropdown-item"></a>
                             <a href="./profile.html" class="dropdown-item">Profile</a>

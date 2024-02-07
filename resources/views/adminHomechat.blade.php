@@ -1,7 +1,6 @@
 @extends('layouts.afterlogin')
 @section('content')
 <div class="row">
-
 	<div class="col-sm-4 col-lg-3">
 		<div class="card">
 			<div class="card-header"><b>Connected User</b></div>
@@ -14,7 +13,7 @@
 		<div class="card">
 			<div class="card-header">
 				<div class="row">
-					<div class="col col-md-6" id="chat_header"><b>Chat2 Area</b></div>
+					<div class="col col-md-6" id="chat_header"><b>Chat Area</b></div>
 					<div class="col col-md-6" id="close_chat_area"></div>
 				</div>
 			</div>

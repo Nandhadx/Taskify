@@ -41,9 +41,9 @@ class HomeController extends Controller
             $comprojects = Project::where('user_id', $user->id)->where('status', 2)->count();
             $ongoings = Project::where('user_id', $user->id)->where('status', 1)->count();
             $onholds = Project::where('user_id', $user->id)->where('status', 0)->count();
-            // $searchs = Project::where('project_code', 'like', '%' . $search. '%')->get();
             $folders = Folder::where('user_id', $user->id)->get();
             $teams = Team::where('admin_team_id', $user->id)->get();
+            $peoples = User::where('added_by', $user->id)->where('type', 2)->get();
             Log::info('Admin user accessing adminHome', [
                 'user_id' => $user->id,
                 'user_name' => $user->name,
@@ -57,6 +57,7 @@ class HomeController extends Controller
                 'comprojects' => $comprojects,
                 'ongoings' => $ongoings,
                 'onholds' => $onholds,
+                'peoples' => $peoples,
                 // 'searchs'=> $searchs,
             ]);
         } else {
@@ -274,19 +275,29 @@ class HomeController extends Controller
 
     public function newpeople(Request $request)
     {
-        $user = Auth::user();
+        $auth = Auth::user();
 
         try {
             $request->validate([
-                'teamName' => 'required|string|max:255',
+                'emails' => 'required|array',
+                'usernames' => 'required|array',
             ]);
-            $folder = new Team();
-            $folder->name = $request->input('teamName');
-            $folder->admin_team_id = $user->id;
-            $folder->save();
+
+            $emails = $request->input('emails');
+            $usernames = $request->input('usernames');
+
+            foreach ($emails as $key => $email) {
+                $user = new User();
+                $user->email = $email;
+                $user->name = $usernames[$key];
+                $user->password = bcrypt($usernames[$key]);
+                $user->type = 2;
+                $user->added_by = $auth->id;
+                $user->save();
+            }
             return response()->json([
                 'success' => true,
-                'message' => 'Team saved successfully',
+                'message' => 'People saved successfully',
                 'errors' => [],
             ]);
         } catch (ValidationException $e) {
@@ -301,13 +312,11 @@ class HomeController extends Controller
             Log::error('An error occurred: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while saving the folder.',
+                'message' => 'An error occurred while saving the users.',
                 'errors' => [],
             ], 500);
         }
     }
-
-
     public function getProjectDetails($projectId)
     {
         try {
@@ -326,6 +335,7 @@ class HomeController extends Controller
             return response()->json(['error' => 'Project not found'], 404);
         }
     }
+
     public function getProjectDetailsuser($projectId)
     {
         try {
@@ -344,6 +354,7 @@ class HomeController extends Controller
             return response()->json(['error' => 'Project not found'], 404);
         }
     }
+
     public function newproject(Request $request)
     {
         $user = Auth::user();
@@ -377,22 +388,42 @@ class HomeController extends Controller
             ], 500);
         }
     }
+
     public function newteamuser(Request $request)
     {
         $user = Auth::user();
         try {
             $request->validate([
-                'user_id' => 'required',
+                'workerName.*' => 'required|string',
+                'workerEmail.*' => 'required|email|unique:users,email',
+                'workerDesignation.*' => 'required|string',
+                'workerPhone.*' => 'required|string',
                 'team_id' => 'required',
             ]);
-            $Teamuser = new TeamUser();
-            $Teamuser->user_id = $request->input('user_id');
-            $Teamuser->team_id = $request->input('team_id');
-            $Teamuser->admin_id = $user->id;
-            $Teamuser->save();
+            for ($i = 0; $i < count($request->input('workerName')); $i++) {
+                $worker = new User();
+                $worker->name = $request->input('workerName')[$i];
+                $worker->email = $request->input('workerEmail')[$i];
+                $worker->Designation = $request->input('workerDesignation')[$i];
+                $worker->phone = $request->input('workerPhone')[$i];
+                $worker->type = 0;
+                $worker->added_by = $user->id;
+                $worker->password = bcrypt($request->input('workerName')[$i]);
+                $worker->save();
+                $chat_request = new Chat_request;
+                $chat_request->from_user_id = $user->id;
+                $chat_request->to_user_id = $worker->id;
+                $chat_request->status = 'Approve';
+                $chat_request->save();
+                $Teamuser = new TeamUser();
+                $Teamuser->user_id = $worker->id;
+                $Teamuser->team_id = $request->input('team_id');
+                $Teamuser->admin_id = $user->id;
+                $Teamuser->save();
+            }
             return response()->json([
                 'success' => true,
-                'message' => 'project saved successfully',
+                'message' => 'People added to Team saved successfully',
                 'errors' => [],
             ]);
         } catch (ValidationException $e) {
@@ -412,8 +443,6 @@ class HomeController extends Controller
             ], 500);
         }
     }
-
-
     public function projectSave(Request $request)
     {
         $user = Auth::user();
@@ -427,7 +456,7 @@ class HomeController extends Controller
                 'projectLocation' => 'required|string',
                 'projectDueDate' => 'required|date',
                 'workerName.*' => 'required|string',
-                'workerEmail.*' => 'required|email',
+                'workerEmail.*' => 'required|email|unique:users,email',
                 'workerDesignation.*' => 'required|string',
                 'workerPhone.*' => 'required|string',
                 'projectAttachment.*' => 'nullable|file|max:4048',
@@ -475,7 +504,7 @@ class HomeController extends Controller
                 $worker->added_by = $user->id;
                 $worker->password = bcrypt($request->input('workerName')[$i]);
                 $worker->save();
-                Mail::to($worker->email)->send(new ProjectInvitation($worker->name, $project->project_code));
+                // Mail::to($worker->email)->send(new ProjectInvitation($worker->name, $project->project_code));
                 $projectWorker = new ProjectWorker();
                 $projectWorker->admin_id = $user->id;
                 $projectWorker->user_id = $worker->id;
@@ -525,6 +554,7 @@ class HomeController extends Controller
         $user = Auth::user();
         return view('mail', ['user' => $user]);
     }
+
     public function codeverifypost(Request $request)
     {
         $user = Auth::user();
@@ -549,6 +579,7 @@ class HomeController extends Controller
             Log::error('Database error:', ['error' => $e->getMessage()]);
         }
     }
+
     public function workercodeverify(Request $request)
     {
         $user = Auth::user();
@@ -580,11 +611,29 @@ class HomeController extends Controller
         }
     }
 
-    function userchat($projectId)
+    function userchat()
     {
         if (Auth::check()) {
 
-            return view('userprojectchat', [
+            return view('user_chat');
+        }
+
+        return redirect('login')->with('success', 'you are not allowed to access');
+    }
+
+    function adminchat()
+    {
+        if (Auth::check()) {
+            return view('admin_chat');
+        }
+
+        return redirect('login')->with('success', 'you are not allowed to access');
+    }
+
+    function admingroupchat($projectId)
+    {
+        if (Auth::check()) {
+            return view('admingroupchat', [
                 'Projectid' => $projectId,
             ]);
         }
@@ -592,16 +641,16 @@ class HomeController extends Controller
         return redirect('login')->with('success', 'you are not allowed to access');
     }
 
-    function adminchat($projectId)
+    function usergroupchat($projectId)
     {
         if (Auth::check()) {
-            return view('adminprojectchat', [
+            return view('usergroupchat', [
                 'Projectid' => $projectId,
             ]);
         }
-
         return redirect('login')->with('success', 'you are not allowed to access');
     }
-
-
 }
+
+
+

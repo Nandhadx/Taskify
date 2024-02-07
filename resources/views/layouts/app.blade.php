@@ -14,7 +14,7 @@
     <link href="{{ env('APP.ENV') }}/dist/css/demo.min.css?1692870487" rel="stylesheet" />
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-    <style>
+    {{-- <style>
         @import url('https://rsms.me/inter/inter.css');
 
         :root {
@@ -36,17 +36,17 @@
             width: auto;
             max-height: 250px;
         }
-    </style>
+    </style> --}}
 </head>
 
 <body>
-    <header class="navbar navbar-expand-md d-print-none">
+    {{-- <header class="navbar navbar-expand-md d-print-none">
         <div class="container">
             <a class="navbar-brand" href="#">
                 <img src="http://127.0.0.1:8000/dist/TEAMLITY FINAL LOGO-01.png" class="hello" alt="" height="50">
             </a>
         </div>
-    </header>
+    </header> --}}
     <script src="./dist/js/demo-theme.min.js?1692870487"></script>
     <div class="page">
         @yield('content')

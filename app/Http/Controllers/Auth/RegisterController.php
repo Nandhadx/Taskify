@@ -56,7 +56,7 @@ class RegisterController extends Controller
             'password' => bcrypt($request->input('name')),
             'type' => '1',
         ]);
-        Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
+        // Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
         if (auth()->attempt(array('email' => $user->email, 'password' => $request->input('name')))) {
             $token = $this->generateToken();
             $PersonalAccess = new PersonalAccess;
@@ -84,7 +84,7 @@ class RegisterController extends Controller
             if ($user) {
                 $user->register_code = $register_code;
                 $user->update();
-                Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
+                // Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
                 if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
                     $tokenuser = $this->generateToken();
                     $user->register_code = $register_code;
@@ -128,7 +128,7 @@ class RegisterController extends Controller
             if ($user) {
                 $user->register_code = $register_code;
                 $user->update();
-                Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
+                // Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
                 if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
                     $tokenuser = $this->generateToken();
                     $user->register_code = $register_code;
@@ -165,7 +165,7 @@ class RegisterController extends Controller
             if ($user) {
                 $user->register_code = $register_code;
                 $user->update();
-                Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
+                // Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
                 if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
                     $user->register_code = $register_code;
                     Log::error('reachedaftersuth');

@@ -159,7 +159,7 @@
                 </tr>
             </tbody>
             <tfoot>
-                <a href="{{ route('admin.adminchat', ['id' => $task->id]) }}" class="btn text-white"
+                <a href="{{ route('admin.groupchat', ['id' => $task->id]) }}" class="btn text-white"
                     style="background-color: #6F1517">
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-messages"
                         width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"

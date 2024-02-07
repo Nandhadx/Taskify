@@ -14,6 +14,10 @@ use App\Models\Chat;
 
 use App\Models\Project;
 
+use App\Models\ProjectWorker;
+
+
+
 use App\Models\Chat_request;
 
 use Auth;
@@ -86,8 +90,6 @@ class SocketController extends Controller implements MessageComponentInterface
                     ->get();
 
                 $sub_data = array();
-
-
 
                 foreach ($user_data as $row) {
                     $sub_data[] = array(
@@ -169,6 +171,7 @@ class SocketController extends Controller implements MessageComponentInterface
                 $chat_request->to_user_id = $data->to_user_id;
 
                 $chat_request->status = 'Pending';
+
 
                 $chat_request->save();
 
@@ -267,7 +270,6 @@ class SocketController extends Controller implements MessageComponentInterface
                     if ($client->resourceId == $receiver_connection_id[0]->connection_id) {
                         $send_data['user_id'] = $data->to_user_id;
                     }
-
                     $client->send(json_encode($send_data));
                 }
             }
@@ -279,6 +281,13 @@ class SocketController extends Controller implements MessageComponentInterface
                     ->orWhere($condition_1)
                     ->where('status', 'Approve')
                     ->get();
+
+                /*
+                SELECT from_user id, to_user_id FROM chat_requests
+                WHERE (from_user_id = $data->from_user_id OR to_user_id = $data->from_user_id)
+                AND status = 'Approve'
+                */
+
                 $sub_data = array();
 
                 foreach ($user_id_data as $user_id_row) {
@@ -321,6 +330,7 @@ class SocketController extends Controller implements MessageComponentInterface
                     }
                 }
             }
+
 
             if ($data->type == 'request_send_message') {
                 //save chat message in mysql
@@ -366,21 +376,21 @@ class SocketController extends Controller implements MessageComponentInterface
                 }
             }
 
+
             if ($data->type == 'request_chat_history') {
                 $chat_data = Chat::select('id', 'from_user_id', 'to_user_id', 'chat_message', 'message_status')
                     ->where(function ($query) use ($data) {
-                        $query->where('from_user_id', $data->from_user_id)->where('to_user_id', $data->to_user_id);
+                        $query->where('from_user_id', $data->from_user_id)
+                            ->where('to_user_id', $data->to_user_id)
+                            ->where('pro_id', null);
                     })
                     ->orWhere(function ($query) use ($data) {
-                        $query->where('from_user_id', $data->to_user_id)->where('to_user_id', $data->from_user_id);
-                    })->orderBy('id', 'ASC')->get();
-                /*
-                SELECT id, from_user_id, to_user_id, chat_message, message status
-                FROM chats
-                WHERE (from_user_id = $data->from_user_id AND to_user_id = $data->to_user_id)
-                OR (from_user_id = $data->to_user_id AND to_user_id = $data->from_user_id)
-                ORDER BY id ASC
-                */
+                        $query->where('from_user_id', $data->to_user_id)
+                            ->where('to_user_id', $data->from_user_id)
+                            ->where('pro_id', null);
+                    })
+                    ->orderBy('id', 'ASC')
+                    ->get();
 
                 $send_data['chat_history'] = $chat_data;
 
@@ -391,11 +401,9 @@ class SocketController extends Controller implements MessageComponentInterface
                         $client->send(json_encode($send_data));
                     }
                 }
-
             }
 
             if ($data->type == 'update_chat_status') {
-                //update chat status
 
                 Chat::where('id', $data->chat_message_id)->update(['message_status' => $data->chat_message_status]);
 
@@ -413,23 +421,21 @@ class SocketController extends Controller implements MessageComponentInterface
             }
 
             if ($data->type == 'check_unread_message') {
+
                 $chat_data = Chat::select('id', 'from_user_id', 'to_user_id')->where('message_status', '!=', 'Read')->where('from_user_id', $data->to_user_id)->get();
 
-                /*
-                SELECT id, from_user_id, to_user_id FROM chats
-                WHERE message_status != 'Read'
-                AND from_user_id = $data->to_user_id
-                */
+                $sender_connection_id = User::select('connection_id')->where('id', $data->from_user_id)->get();
 
-                $sender_connection_id = User::select('connection_id')->where('id', $data->from_user_id)->get(); //send number of unread message
-
-                $receiver_connection_id = User::select('connection_id')->where('id', $data->to_user_id)->get(); //send message read status
+                $receiver_connection_id = User::select('connection_id')->where('id', $data->to_user_id)->get();
 
                 foreach ($chat_data as $row) {
+
                     Chat::where('id', $row->id)->update(['message_status' => 'Send']);
 
                     foreach ($this->clients as $client) {
+
                         if ($client->resourceId == $sender_connection_id[0]->connection_id) {
+
                             $send_data['count_unread_message'] = 1;
 
                             $send_data['chat_message_id'] = $row->id;
@@ -438,6 +444,7 @@ class SocketController extends Controller implements MessageComponentInterface
                         }
 
                         if ($client->resourceId == $receiver_connection_id[0]->connection_id) {
+
                             $send_data['update_message_status'] = 'Send';
 
                             $send_data['chat_message_id'] = $row->id;
@@ -451,61 +458,76 @@ class SocketController extends Controller implements MessageComponentInterface
                     }
                 }
             }
-            if ($data->type == 'request_connected_chat_user_group') {
-                Log::info('Reached');
-                $condition_1 = ['from_user_id' => $data->from_user_id, 'to_project_id' => $data->project_id];
-                $user_id_data = Chat_request::select('from_user_id', 'to_project_id')
-                    ->orWhere($condition_1)
-                    ->where('status', 'Approve')
-                    ->get();
 
-                Log::info('User Data', [
-                    'UserData' => $user_id_data,
-                ]);
-                $sub_data = array();
+            if ($data->type == 'request_connected_chat_user_project') {
 
+                $projectData = Project::where('id', $data->projectid)->first();
 
-                foreach ($user_id_data as $user_id_row) {
-                    $user_id = '';
-
-                    if ($user_id_row->from_user_id != $data->from_user_id) {
-                        $user_id = $user_id_row->from_user_id;
-                    } else {
-                        $user_id = $user_id_row->to_user_id;
-                    }
-                    // Project
-                    $user_data = User::select('id', 'name', 'user_image', 'user_status', 'updated_at')->where('id', $user_id)->first();
-
-                    if (date('Y-m-d') == date('Y-m-d', strtotime($user_data->updated_at))) {
-                        $last_seen = 'Last Seen At ' . date('H:i', strtotime($user_data->updated_at));
-                    } else {
-                        $last_seen = 'Last Seen At ' . date('d/m/Y H:i', strtotime($user_data->updated_at));
-                    }
-
-                    $sub_data[] = array(
-                        'id' => $user_data->id,
-                        'name' => $user_data->name,
-                        'user_image' => $user_data->user_image,
-                        'user_status' => $user_data->user_status,
-                        'last_seen' => $last_seen
+                if ($projectData) {
+                    $subData = array(
+                        'id' => $projectData->id,
+                        'name' => $projectData->name,
+                        'user_image' => $projectData->project_details,
+                        'user_status' => $projectData->project_details,
+                        'last_seen' => ''
                     );
 
+                    $senderConnectionId = User::where('id', $data->from_user_id)->value('connection_id');
 
-                }
-
-                $sender_connection_id = User::select('connection_id')->where('id', $data->from_user_id)->get();
-
-                foreach ($this->clients as $client) {
-                    if ($client->resourceId == $sender_connection_id[0]->connection_id) {
-                        $send_data['response_connected_chat_user'] = true;
-
-                        $send_data['data'] = $sub_data;
-
-                        $client->send(json_encode($send_data));
+                    foreach ($this->clients as $client) {
+                        if ($client->resourceId == $senderConnectionId) {
+                            $sendData['response_connected_chat_user_project'] = true;
+                            $sendData['data'] = $subData;
+                            $client->send(json_encode($sendData));
+                        }
                     }
                 }
             }
 
+            if ($data->type == 'request_chat_history_project') {
+                $chat_data = Chat::select('id', 'from_user_id', 'pro_id', 'chat_message', 'message_status')
+                    ->where('pro_id', $data->pro_id)
+                    ->where('to_user_id', NULL)
+                    ->orderBy('id', 'ASC')
+                    ->get();
+
+                $send_data['chat_history'] = $chat_data;
+
+                $receiver_connection = User::select('connection_id')->where('id', $data->from_user_id)->first();
+                if ($receiver_connection) {
+                    $receiver_connection_id = $receiver_connection->connection_id;
+                    foreach ($this->clients as $client) {
+                        if ($client->resourceId == $receiver_connection_id) {
+                            $client->send(json_encode($send_data));
+                        }
+                    }
+                }
+            }
+            if ($data->type == 'request_send_message_project') {
+                $chat = new Chat;
+                $chat->from_user_id = $data->from_user_id;
+                $chat->pro_id = $data->projectid;
+                $chat->to_user_id = NULL;
+                $chat->chat_message = $data->message;
+                $chat->message_status = 'Send';
+                $chat->save();
+                $chat_message_id = $chat->id;
+                $sender_connection = User::select('connection_id')->where('id', $data->from_user_id)->first();
+
+                if ($sender_connection) {
+                    foreach ($this->clients as $client) {
+                        $send_data = [
+                            'chat_message_id' => $chat_message_id,
+                            'message' => $data->message,
+                            'from_user_id' => $data->from_user_id,
+                            'project_id' => $data->projectid,
+                        ];
+
+                        $send_data['message_status'] = 'Send';
+                        $client->send(json_encode($send_data));
+                    }
+                }
+            }
         }
     }
 
@@ -528,8 +550,7 @@ class SocketController extends Controller implements MessageComponentInterface
 
             $updated_at = $user_id[0]->updated_at;
 
-            if (date('Y-m-d') == date('Y-m-d', strtotime($updated_at))) //Same Date, so display only Time
-            {
+            if (date('Y-m-d') == date('Y-m-d', strtotime($updated_at))) {
                 $data['last_seen'] = 'Last Seen at ' . date('H:i');
             } else {
                 $data['last_seen'] = 'Last Seen at ' . date('d/m/Y H:i');
