@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Auth\LoginController;
@@ -7,7 +6,6 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HandlerController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\TokenController;
-
 Auth::routes();
 Route::get('/', [HandlerController::class, 'login'])->name('login.admin');
 Route::post('/signup', [RegisterController::class, 'signup'])->name('signup');
@@ -21,8 +19,6 @@ Route::get('/workerlogin', [HandlerController::class, 'workerlogin'])->name('wor
 Route::post('/workersignin', [RegisterController::class, 'workersignin'])->name('workersignin');
 Route::get('/visitorlogin', [HandlerController::class, 'visitorlogin'])->name('login.visitor');
 Route::post('/visitorsignup', [RegisterController::class, 'visitorsignup'])->name('visitorsignup');
-
-
 Route::middleware(['auth', 'user-access:user'])->group(function () {
     Route::get('/user/workercodeverify', [HomeController::class, 'workercodeverify'])->name('user.workercodeverify');
     Route::post('/user/workercodeverifypost', [HomeController::class, 'workercodeverifypost'])->name('user.workercodeverifypost');
@@ -35,11 +31,20 @@ Route::middleware(['auth', 'user-access:user'])->group(function () {
     Route::get('groupchatuser/{id}', [HomeController::class, 'usergroupchat'])->name('groupchat');
 });
 
-
 Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/admin/codeverify', [HomeController::class, 'codeverify'])->name('admin.codeverify');
     Route::post('/admin/codeverifypost', [HomeController::class, 'codeverifypost'])->name('admin.codeverifypost');
+
+
+
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home');
+    Route::get('/admin/profile', [HomeController::class, 'adminprofile'])->name('admin.profile');
+
+
+
+
+
+
     Route::get('/admin/projects', [HomeController::class, 'getProjects']);
     Route::get('/admin/projectsall', [HomeController::class, 'getProjectsall']);
     Route::get('/admin/projectcomplete', [HomeController::class, 'projectcomplete']);
@@ -59,6 +64,10 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/get-new-messages-count/{proId}', [MessageController::class, 'getNewMessagesCount'])->name('getNewMessagesCount');
     Route::get('adminchat/', [HomeController::class, 'adminchat'])->name('admin.adminchat');
     Route::get('groupchatadmin/{id}', [HomeController::class, 'admingroupchat'])->name('admin.groupchat');
+
+
+    Route::get('/admin/notify', [HomeController::class, 'notify'])->name('admin.notify');
+
 });
 
 Route::middleware(['auth', 'user-access:manager'])->group(function () {

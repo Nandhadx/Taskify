@@ -3998,9 +3998,9 @@ textarea.form-control-lg {
   border-radius: var(--tblr-dropdown-item-border-radius, 0);
 }
 .dropdown-item:hover, .dropdown-item:focus {
-  color: var(--tblr-dropdown-link-hover-color);
   text-decoration: none;
-  background-color: var(--tblr-dropdown-link-hover-bg);
+  background-color: #6f151724;
+  color: #6f1517;
 }
 .dropdown-item.active, .dropdown-item:active {
   color: var(--tblr-dropdown-link-active-color);
@@ -25811,3 +25811,17 @@ Antialiasing
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
 }
+
+.height-tabs {
+    min-height: 100vh;
+}
+
+.hello {
+    position: absolute;
+    height: 100px;
+    left: 70px;
+    width: auto;
+    max-width: 250px;
+}
+
+

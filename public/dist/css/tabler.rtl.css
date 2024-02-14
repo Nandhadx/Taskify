@@ -3996,9 +3996,9 @@ textarea.form-control-lg {
   border-radius: var(--tblr-dropdown-item-border-radius, 0);
 }
 .dropdown-item:hover, .dropdown-item:focus {
-  color: var(--tblr-dropdown-link-hover-color);
-  text-decoration: none;
-  background-color: var(--tblr-dropdown-link-hover-bg);
+    text-decoration: none;
+    background-color: #6f151724;
+    color: #6f1517;
 }
 .dropdown-item.active, .dropdown-item:active {
   color: var(--tblr-dropdown-link-active-color);

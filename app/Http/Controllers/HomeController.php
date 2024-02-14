@@ -80,6 +80,11 @@ class HomeController extends Controller
         }
     }
 
+    public function notify(Request $request)
+    {
+        return view('notification');
+    }
+
     public function getfilter(Request $request)
     {
         return view('filter');
@@ -196,6 +201,7 @@ class HomeController extends Controller
             'id' => $id,
         ]);
     }
+
     // public function userchat(Request $request, $id)
     // {
     //     return view('userchat', [
@@ -555,6 +561,7 @@ class HomeController extends Controller
         return view('mail', ['user' => $user]);
     }
 
+
     public function codeverifypost(Request $request)
     {
         $user = Auth::user();
@@ -650,7 +657,11 @@ class HomeController extends Controller
         }
         return redirect('login')->with('success', 'you are not allowed to access');
     }
+
+    public function adminprofile(Request $request)
+    {
+        $user = Auth::user();
+        return view('adminprofile', ['user' => $user]);
+    }
+
 }
-
-
-

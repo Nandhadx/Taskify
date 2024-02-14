@@ -55,7 +55,6 @@
             min-height: 500px;
             ;
         }
-
         #chat_history {
             min-height: 400px;
             max-height: 500px;
