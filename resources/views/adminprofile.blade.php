@@ -16,9 +16,9 @@
         </div>
         <div class="page-body">
             <div class="container-xl">
-                <div class="card">
+                <div class="card card_rounded">
                     <div class="row g-0">
-                        <div class="col-3 d-none d-md-block border-end">
+                        <div class="col-3 d-none d-md-block border-end card_rounded">
                             <div class="card">
                                 <div class="card-body">
                                     <div class="card-title">Basic info</div>
