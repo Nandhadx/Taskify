@@ -1,3 +1,33 @@
+@if($tasks->isEmpty())
+
+    <div class="table-responsive mt-5" id="pcompleted" style="background-color: #fff;">
+        <table class="table mb-4 table-bordered" style="width: 100%; height: 200px;">
+            <thead>
+                <tr>
+                    <th class="text-white" style="width: 10%; height: 50px; background-color: #6F1517;">Project name</th>
+                    <th class="text-white" style="width: 10%; height: 50px; background-color: #6F1517;">Project Code</th>
+                    <th class="text-white" style="width: 20%; height: 50px; background-color: #6F1517;">Project Details
+                    </th>
+                    <th class="text-white" style="width: 10%; height: 50px; background-color: #6F1517;">Process</th>
+                    <th class="text-white" style="width: 10%; height: 50px; background-color: #6F1517;">No of People
+                        Involved</th>
+                    <th class="text-white" style="width: 15%; height: 50px; background-color: #6F1517;">Start Date & End
+                        Date</th>
+                    <th class="text-white" style="width: 10%; height: 50px; background-color: #6F1517;">No. of days to
+                        complete the project</th>
+                    <th class="text-white" style="width: 15%; height: 50px; background-color: #6F1517;">Status</th>
+                </tr>
+            </thead>
+            <tbody class="text-dark">
+                <td colspan="10">
+                    <div class="text-center mt-5">
+                        <p class="mt-3">No records found.</p>
+                    </div>
+                </td>
+            </tbody>
+        </table>
+    </div>
+@else
 @foreach ($tasks as $task)
     @php
         $admin = Auth::user();
@@ -73,7 +103,18 @@
                         <div>
                         </div>
                     </td>
-                    <td style="width: 10%; height: 50px;">{{ $task->status }}</td>
+                    <td style="width: 10%; height: 50px;">{{ $task->status }}<a
+                            href="{{ route('user.groupchat', ['id' => $task->id]) }}"
+                            class="btn btn-pill btn-sm text-white" style="background-color: #6F1517">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-messages"
+                                width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
+                                <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
+                            </svg>
+                            Chat Now
+                        </a></td>
                     <td style="width: 10%; height: 50px;">
                         <div class="list-group list-group-flush">
                             @foreach ($workersdata as $worker)
@@ -158,39 +199,11 @@
                     </td>
                 </tr>
             </tbody>
-            <tfoot>
-                <a href="{{ route('userchat', ['id' => $task->id]) }}" class="btn text-white"
-                    style="background-color: #6F1517">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-messages"
-                        width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                        fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
-                        <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
-                    </svg>
-                    Chat Now
-                </a>
-            </tfoot>
         </table>
     </div>
 @endforeach
-<div class="modal modal-blur fade" id="modal-chat" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Chat</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body renderchatpage p-0 m-0">
+@endif
 
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save changes</button>
-            </div>
-        </div>
-    </div>
-</div>
 <script>
     $(document).ready(function() {
         var currentProjectId;
@@ -223,6 +236,9 @@
             $('#modal-chat').modal('hide');
         }
     });
+
+
+
     $('.projectdetails').on('click', function() {
         var projectId = $(this).data('project-id');
         $.ajax({

@@ -65,31 +65,19 @@
         var to_user_id = "";
 
         conn.onopen = function(e) {
-
             console.log("Connection established!");
-
-            // load_unconnected_user(from_user_id);
-
-            // load_unread_notification(from_user_id);
-
             load_connected_chat_user(from_user_id);
-
         };
 
         conn.onmessage = function(e) {
-
             var data = JSON.parse(e.data);
-
             if (data.image_link) {
-                //Display Code for uploaded Image
-
                 document.getElementById('message_area').innerHTML =
                     `<img src="{{ asset('images/`+data.image_link+`') }}" class="img-thumbnail img-fluid" />`;
             }
 
             if (data.status) {
                 var online_status_icon = document.getElementsByClassName('online_status_icon');
-
                 for (var count = 0; count < online_status_icon.length; count++) {
                     if (online_status_icon[count].id == 'status_' + data.id) {
                         if (data.status == 'Online') {
@@ -114,10 +102,8 @@
 
                 if (data.data.length > 0) {
                     html += '<ul class="list-group">';
-
                     for (var count = 0; count < data.data.length; count++) {
                         var user_image = '';
-
                         if (data.data[count].user_image != '') {
                             user_image = `<img src="{{ asset('images/') }}/` + data.data[count].user_image +
                                 `" width="40" class="rounded-circle" />`;
@@ -125,7 +111,6 @@
                             user_image =
                                 `<img src="{{ asset('images/no-image.jpg') }}" width="40" class="rounded-circle" />`
                         }
-
                         html += `
                         <li class="list-group-item">
                             <div class="row">
@@ -139,7 +124,6 @@
                         </li>
                         `;
                     }
-
                     html += '</ul>';
                 } else {
                     html = 'No User Found';
@@ -203,23 +187,19 @@
                                 '<button type="button" name="send_request" class="btn btn-danger btn-sm float-end">Request Rejected</button>';
                         }
                     }
-
                     html += `
                             </div>
                         </div>
                     </li>
                     `;
                 }
-
                 document.getElementById('notification_area').innerHTML = html;
             }
-
             if (data.response_process_chat_request) {
                 load_unread_notification(data.user_id);
 
                 load_connected_chat_user(data.user_id);
             }
-
             if (data.response_connected_chat_user) {
                 var html = '<div class="list-group">';
 
@@ -253,8 +233,8 @@
                         //     user_image = `<img src="{{ asset('images/') }}/` + data.data[count].user_image +
                         //         `" width="35" class="rounded-circle" />`;
                         // } else {
-                        //     user_image =
-                        //         `<img src="{{ asset('images/no-image.jpg') }}" width="35" class="rounded-circle" />`;
+                            user_image =
+                                `<img src="<?php echo env('APP_URL'); ?>/dist/img/demouser.jpg" width="35" class="rounded-circle" />`;
                         // }
 
 

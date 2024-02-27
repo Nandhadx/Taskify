@@ -58,6 +58,9 @@ class RegisterController extends Controller
         ]);
         // Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
         if (auth()->attempt(array('email' => $user->email, 'password' => $request->input('name')))) {
+            $tokenuser = $this->generateToken();
+            $user->token = $tokenuser;
+            $user->update();
             $token = $this->generateToken();
             $PersonalAccess = new PersonalAccess;
             $PersonalAccess->user_id = $user->id;

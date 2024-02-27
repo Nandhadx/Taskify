@@ -7,17 +7,25 @@
     </style>
     <div class="page-wrapper">
         <div class="page-body">
+
             <div class="container">
+                <a href="{{ route('admin.home') }}" class="btn btn-secondary btn-pill m-2" style="background-color: #6F1517">
+                    Home
+                </a>
+                <a href="{{ route('admin.project.view', ['id' => $Projectid]) }}" class="btn btn-secondary btn-pill m-2" style="background-color: #6F1517">
+                Project page
+                </a>
                 <div class="row">
+
                     <div class="col-sm-4 col-lg-3">
-                        <div class="card">
+                        <div class="card card_rounded">
                             <div class="card-header"><b>Connected Project</b></div>
                             <div class="card-body" id="user_list">
                             </div>
                         </div>
                     </div>
                     <div class="col-sm-4 col-lg-9">
-                        <div class="card">
+                        <div class="card card_rounded">
                             <div class="card-header">
                                 <div class="row">
                                     <div class="col col-md-6" id="chat_header"><b>Chat Area</b></div>
@@ -47,7 +55,7 @@
                     }
 
                     #user_list {
-                        min-height: 500px;
+                        min-height: 200px;
                         max-height: 500px;
                         overflow-y: scroll;
                     }
@@ -56,37 +64,33 @@
         </div>
     </div>
     <script>
+        var isFirstUserSelected = false;
         var conn = new WebSocket('ws://127.0.0.1:8090/?token={{ auth()->user()->token }}');
-
         var from_user_id = "{{ Auth::user()->id }}";
-
         var to_user_id = "";
-
         var projectid = "{{ $Projectid }}";
-
         conn.onopen = function(e) {
-
             console.log("Connection established!");
-
-            // load_unconnected_user(from_user_id);
-
-            // load_unread_notification(from_user_id);
-
             load_connected_chat_user(from_user_id, projectid);
-
+            if (!isFirstUserSelected) {
+                setTimeout(function() {
+                    var firstUser = document.querySelector('#user_list a.list-group-item');
+                    if (firstUser) {
+                        var userId = firstUser.dataset.userId;
+                        var userName = firstUser.textContent.trim();
+                        make_chat_area(projectid, userName);
+                        load_chat_data(from_user_id, projectid);
+                    }
+                    isFirstUserSelected = true;
+                }, 1000);
+            }
         };
-
         conn.onmessage = function(e) {
-
             var data = JSON.parse(e.data);
-
             if (data.image_link) {
-                //Display Code for uploaded Image
-
                 document.getElementById('message_area').innerHTML =
                     `<img src="{{ asset('images/`+data.image_link+`') }}" class="img-thumbnail img-fluid" />`;
             }
-
             if (data.status) {
                 var online_status_icon = document.getElementsByClassName('online_status_icon');
 
@@ -128,7 +132,6 @@
 
                 check_unread_message();
             }
-
             if (data.message) {
                 var html = '';
 
@@ -200,68 +203,69 @@
                 }
 
             }
-
             if (data.chat_history) {
                 var html = '';
                 for (var count = 0; count < data.chat_history.length; count++) {
-                    if (data.chat_history[count].from_user_id == from_user_id) {
-                        var icon_style = '';
-
-                        if (data.chat_history[count].message_status == 'Not Send') {
-                            icon_style = '<span id="chat_status_' + data.chat_history[count].id +
-                                '" class="float-end"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l2 2l4 -4" /></svg></span>';
+                    var chat = data.chat_history[count];
+                    if (chat.from_user_id == from_user_id) {
+                        var iconStyle = '';
+                        if (chat.message_status == 'Not Send') {
+                            iconStyle = getIcon('icon-tabler-circle-check', 'float-end');
+                        } else if (chat.message_status == 'Send') {
+                            iconStyle = getIcon('icon-tabler-circle-check-filled', 'float-end');
+                        } else if (chat.message_status == 'Read') {
+                            iconStyle = getIcon('icon-tabler-circle-check-filled', 'text-primary float-end');
                         }
 
-                        if (data.chat_history[count].message_status == 'Send') {
-                            icon_style = '<span id="chat_status_' + data.chat_history[count].id +
-                                '" class="float-end"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-check-filled" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 5.953a1 1 0 0 0 -1.32 -.083l-.094 .083l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.403 1.403l.083 .094l2 2l.094 .083a1 1 0 0 0 1.226 0l.094 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z" stroke-width="0" fill="currentColor" /></svg></span>';
-                        }
-
-                        if (data.chat_history[count].message_status == 'Read') {
-                            icon_style = '<span class="text-primary float-end" id="chat_status_' + data
-                                .chat_history[
-                                    count].id +
-                                '"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-check-filled" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 5.953a1 1 0 0 0 -1.32 -.083l-.094 .083l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.403 1.403l.083 .094l2 2l.094 .083a1 1 0 0 0 1.226 0l.094 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z" stroke-width="0" fill="currentColor" /></svg></span>';
-                        }
-
+                        var userImage = chat.user.user_image || '<?php echo env('APP_URL'); ?>/dist/img/demouser.jpg';
                         html += `
-                        <div class="row">
-                            <div class="col col-3">&nbsp;</div>
-                            <div class="col col-9 alert alert-success text-dark shadow-sm">
-                            ` + data.chat_history[count].chat_message + icon_style + `
+                <div class="row">
+                    <div class="col col-4">&nbsp;</div>
+                    <div class="col col-8">
+                        <div class="message-container mt-2" style="display: flex; align-items: center; padding: 10px; border-bottom: 0px solid #ccc; background: #ebebeb;color:black;border-radius: 20px;">
+                            <img src="${userImage}" alt="Profile Photo" style="width: 50px; height: 50px; border-radius: 50%; margin-right: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold; margin-bottom: 5px;">${chat.user.name}</div>
+                                <div style="margin-bottom: 5px;">${chat.chat_message}${iconStyle}</div>
+                                <div style="font-size: 12px; color: ${chat.user.user_status === 'Online' ? 'green' : 'red'};"></div>
                             </div>
                         </div>
-                        `;
-
-
+                    </div>
+                </div>
+            `;
                     } else {
-                        if (data.chat_history[count].message_status != 'Read') {
-                            update_message_status(data.chat_history[count].id, data.chat_history[count]
-                                .from_user_id,
-                                data.chat_history[count].to_user_id, 'Read');
+                        if (chat.message_status != 'Read') {
+                            updateMessageStatus(chat.id, chat.from_user_id, chat.to_user_id, 'Read');
                         }
-
+                        var userImage2 = chat.user.user_image || '<?php echo env('APP_URL'); ?>/dist/img/demouser.jpg';
                         html += `
-                        <div class="row">
-                            <div class="col col-9 alert alert-light text-dark shadow-sm">
-                            ` + data.chat_history[count].chat_message + `
+                <div class="row">
+                    <div class="col col-8">
+                        <div class="message-container mt-2" style="display: flex; align-items: center; padding: 10px; border-bottom: 0px solid #ccc;background:#6f1517;color:white;border-radius: 20px;">
+                            <img src="${userImage2}" alt="Profile Photo" style="width: 50px; height: 50px; border-radius: 50%; margin-right: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold; margin-bottom: 5px;">${chat.user.name}</div>
+                                <div style="margin-bottom: 5px;">${chat.chat_message}</div>
+                                <div style="font-size: 12px; color: ${chat.user.user_status === 'Online' ? 'green' : 'red'};"></div>
                             </div>
                         </div>
-                        `;
-                        var count_unread_message_element = document.getElementById('user_unread_message_' + data
-                            .chat_history[count].from_user_id + '');
-
-                        if (count_unread_message_element) {
-                            count_unread_message_element.innerHTML = '';
+                    </div>
+                </div>
+            `;
+                        var countUnreadMessageElement = document.getElementById('user_unread_message_' + chat
+                            .from_user_id);
+                        if (countUnreadMessageElement) {
+                            countUnreadMessageElement.innerHTML = '';
                         }
                     }
                 }
-
                 document.querySelector('#chat_history').innerHTML = html;
-
                 scroll_top();
             }
 
+            function getIcon(iconName, additionalClass) {
+                return `<span class="${additionalClass}"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler ${iconName}" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 5.953a1 1 0 0 0 -1.32 -.083l-.094 .083l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.403 1.403l.083 .094l2 2l.094 .083a1 1 0 0 0 1.226 0l.094 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z" stroke-width="0" fill="currentColor" /></svg></span>`;
+            }
             if (data.update_message_status) {
                 var chat_status_element = document.querySelector('#chat_status_' + data.chat_message_id + '');
 
@@ -314,13 +318,19 @@
         function make_chat_area(user_id, to_user_name) {
             var html = `
             <div id="chat_history"></div>
-            <div class="input-group mb-3">
-                <div id="message_area" class="form-control" contenteditable style="min-height:50px; border:1px solid #ccc; border-radius:5px;"></div>
-                <label class="btn text-white" style="background-color:#6f1517; line-height:125px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-upload" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 9l5 -5l5 5" /><path d="M12 4l0 12" /></svg> <input type="file" id="browse_image" onchange="upload_image()" hidden />
-                </label>
-                <button type="button" class="btn btn-success" id="send_button" onclick="send_chat_message()"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-send-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4.698 4.034l16.302 7.966l-16.302 7.966a.503 .503 0 0 1 -.546 -.124a.555 .555 0 0 1 -.12 -.568l2.468 -7.274l-2.468 -7.274a.555 .555 0 0 1 .12 -.568a.503 .503 0 0 1 .546 -.124z" /><path d="M6.5 12h14.5" /></svg></button>
-            </div>
+            <div class="container">
+    <div class="input-group mb-3">
+        <div id="message_area" class="form-control col-sm-9" contenteditable style="min-height:50px; border:1px solid #ccc; border-radius:5px;"></div>
+
+        <label for="browse_image" class="btn  btn-sm m-1 p-1 btn-info" style="border-radius:5px;">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-upload" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 9l5 -5l5 5" /><path d="M12 4l0 12" /></svg>Upload
+            <input type="file" id="browse_image" onchange="upload_image()" hidden />
+        </label>
+        <button type="button" class="btn btn-sm  m-1 p-1 btn-success" id="send_button" onclick="send_chat_message()" style="border-radius:5px;">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-send-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4.698 4.034l16.302 7.966l-16.302 7.966a.503 .503 0 0 1 -.546 -.124a.555 .555 0 0 1 -.12 -.568l2.468 -7.274l-2.468 -7.274a.555 .555 0 0 1 .12 -.568a.503 .503 0 0 1 .546 -.124z" /><path d="M6.5 12h14.5" /></svg>Send
+        </button>
+    </div>
+</div>
             `;
 
             document.getElementById('chat_area').innerHTML = html;

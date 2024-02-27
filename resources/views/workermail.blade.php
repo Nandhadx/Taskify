@@ -12,16 +12,16 @@
                         <div class="row g-3">
                             @csrf
                             <div class="col-3">
-                                <input type="text" name="code1" class="form-control form-control-lg text-center py-3" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-code-input="" placeholder="1">
+                                <input type="text" name="code1" class="form-control form-control-lg text-center py-3 code-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-code-input="" placeholder="1">
                             </div>
                             <div class="col-3">
-                                <input type="text" name="code2" class="form-control form-control-lg text-center py-3" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-code-input="" placeholder="2">
+                                <input type="text" name="code2" class="form-control form-control-lg text-center py-3 code-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-code-input="" placeholder="2">
                             </div>
                             <div class="col-3">
-                                <input type="text" name="code3" class="form-control form-control-lg text-center py-3" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-code-input="" placeholder="3">
+                                <input type="text" name="code3" class="form-control form-control-lg text-center py-3 code-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-code-input="" placeholder="3">
                             </div>
                             <div class="col-3">
-                                <input type="text" name="code4" class="form-control form-control-lg text-center py-3" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-code-input="" placeholder="4">
+                                <input type="text" name="code4" class="form-control form-control-lg text-center py-3 code-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-code-input="" placeholder="4">
                             </div>
                         </div>
                     </div>
@@ -29,7 +29,7 @@
             </div>
 
             <div class="form-footer mt-3">
-                <input type="submit" class="btn btn-primary w-100" style="height: 50px; background-color: #6F1517;" value="Next">
+                <input type="submit" class="btn btn-primary w-100" id="submitBtn" style="height: 50px; background-color: #6F1517;" value="Next" disabled>
             </div>
         </div>
         <div class="my-4 text-center">
@@ -57,4 +57,28 @@
     </form>
 </div>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('.code-input');
+        const submitBtn = document.getElementById('submitBtn');
+
+        inputs.forEach(function(input, index) {
+            input.addEventListener('input', function() {
+                if (this.value.length === 1) {
+                    if (index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    } else {
+                        submitBtn.removeAttribute('disabled');
+                    }
+                }
+            });
+
+            input.addEventListener('keydown', function(event) {
+                if (event.key === 'Backspace' && index > 0 && this.value.length === 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+        });
+    });
+</script>
 @endsection

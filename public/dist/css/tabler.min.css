@@ -4149,7 +4149,8 @@ textarea.form-control-lg {
 }
 
 .dropdown-menu-start {
-    --bs-position: start
+    right:250px;
+    --bs-position: start !important ;
 }
 
 .dropdown-menu-start[data-bs-popper] {
@@ -4360,8 +4361,8 @@ textarea.form-control-lg {
 
 .dropdown-item:focus, .dropdown-item:hover {
     text-decoration: none;
-  background-color: #6f151724;
-  color: #6f1517;
+    background-color: #6f151724;
+    color: #6f1517;
 }
 
 .dropdown-item.active, .dropdown-item:active {
@@ -28165,4 +28166,27 @@ img {
         padding-left: 0;
         margin-bottom: 10px;
     }
+}
+
+.card_rounded {
+    border-radius: 1rem !important;
+}
+
+.card_rounded-top {
+    border-radius: 1rem 1rem 0rem 0rem !important;
+}
+
+.card_title_small {
+    font-size:12px !important;
+}
+
+.page-item.active .page-link {
+    background-color: #6f1517;
+    border-color: #6f1517;
+    color: #fff;
+}
+
+.page-item.active .page-link:hover {
+    background-color: #4c0f10;
+    border-color: #4c0f10;
 }

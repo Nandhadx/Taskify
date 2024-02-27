@@ -21,5 +21,8 @@ class Chat extends Model
         'sender_name',
         'receive_name',
     ];
-
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'from_user_id');
+    }
 }

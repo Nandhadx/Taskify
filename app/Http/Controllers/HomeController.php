@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ProjectInvitation;
 use App\Models\Chat_request;
-
+use Carbon\Carbon;
 
 class HomeController extends Controller
 {
@@ -58,7 +58,6 @@ class HomeController extends Controller
                 'ongoings' => $ongoings,
                 'onholds' => $onholds,
                 'peoples' => $peoples,
-                // 'searchs'=> $searchs,
             ]);
         } else {
             Log::warning('Unauthorized access to adminHome', [
@@ -97,10 +96,9 @@ class HomeController extends Controller
 
 
 
-    public function getProjectsAllUser(Request $request)
+    public function getProjectsalluser(Request $request)
     {
         $user = Auth::user();
-
         if ($user->type == 'user') {
             $workers = ProjectWorker::where('user_id', $user->id)
                 ->where('admin_id', $user->added_by)
@@ -127,6 +125,64 @@ class HomeController extends Controller
         $user = Auth::user();
         if ($user->type == 'admin') {
             $tasks = Project::where('user_id', $user->id)->paginate(3);
+            if ($request->ajax()) {
+                $view = view('projects', ['tasks' => $tasks])->render();
+                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
+                return response()->json(['table' => $view, 'pagination' => $pagination]);
+            }
+        } else {
+            Log::warning('Unauthorized access to adminHome', [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+            ]);
+            return abort(403, 'Unauthorized');
+        }
+    }
+
+    public function getProjectsfilter(Request $request)
+    {
+        $user = Auth::user();
+        if ($user->type == 'admin') {
+            $tasksQuery = Project::where('user_id', $user->id);
+            if ($request->filled('year')) {
+                $tasksQuery->whereYear('created_at', $request->year);
+            }
+            if ($request->filled('month')) {
+                $tasksQuery->whereMonth('created_at', $request->month);
+            }
+            if ($request->filled('status')) {
+                $tasksQuery->where('status', $request->status);
+            }
+            $tasks = $tasksQuery->paginate(3);
+            if ($request->ajax()) {
+                $view = view('projects', ['tasks' => $tasks])->render();
+                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
+                return response()->json(['table' => $view, 'pagination' => $pagination]);
+            }
+        } else {
+            Log::warning('Unauthorized access to adminHome', [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+            ]);
+            return abort(403, 'Unauthorized');
+        }
+    }
+
+    public function getProjectsfilteruser(Request $request)
+    {
+        $user = Auth::user();
+        if ($user->type == 'user') {
+            $tasksQuery = Project::where('user_id', $user->added_by);
+            if ($request->filled('year')) {
+                $tasksQuery->whereYear('created_at', $request->year);
+            }
+            if ($request->filled('month')) {
+                $tasksQuery->whereMonth('created_at', $request->month);
+            }
+            if ($request->filled('status')) {
+                $tasksQuery->where('status', $request->status);
+            }
+            $tasks = $tasksQuery->paginate(3);
             if ($request->ajax()) {
                 $view = view('projects', ['tasks' => $tasks])->render();
                 $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
@@ -577,7 +633,10 @@ class HomeController extends Controller
                 $request->input('code3') .
                 $request->input('code4');
             $userCode = $user->register_code;
+
             if ($enteredCode == $userCode) {
+                $user->register_code = NULL;
+                $user->update();
                 return redirect('/admin/home');
             } else {
                 return redirect()->back()->with('error', 'Incorrect verification code');
@@ -609,6 +668,8 @@ class HomeController extends Controller
                 $request->input('code4');
             $userCode = $user->register_code;
             if ($enteredCode == $userCode) {
+                $user->register_code = NULL;
+                $user->update();
                 return redirect('/home');
             } else {
                 return redirect()->back()->with('error', 'Incorrect verification code');
@@ -632,6 +693,17 @@ class HomeController extends Controller
     {
         if (Auth::check()) {
             return view('admin_chat');
+        }
+
+        return redirect('login')->with('success', 'you are not allowed to access');
+    }
+
+    function adminteamchat($projectId)
+    {
+        if (Auth::check()) {
+            return view('adminteamchat', [
+                'team_id' => $projectId,
+            ]);
         }
 
         return redirect('login')->with('success', 'you are not allowed to access');
@@ -662,6 +734,92 @@ class HomeController extends Controller
     {
         $user = Auth::user();
         return view('adminprofile', ['user' => $user]);
+    }
+
+    public function adminprofilepost(Request $request)
+    {
+        $user = Auth::user();
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255',
+            'phone' => 'nullable|string|max:20',
+            'Designation' => 'nullable|string|max:255',
+            'user_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+        if ($request->hasFile('user_image')) {
+            $imagePath = $request->file('user_image')->store('profile', 'public');
+            $user->user_image = Storage::url($imagePath);
+        }
+        $user->update([
+            'name' => $request->input('name'),
+            'email' => $request->input('email'),
+            'phone' => $request->input('phone'),
+            'password' => bcrypt($request->input('name')),
+            'Designation' => $request->input('Designation'),
+        ]);
+
+        return redirect()->back()->with('success', 'Profile updated successfully!');
+    }
+
+    public function monthlyCompletedProjects()
+    {
+        $userId = auth()->id();
+        $monthlyProjects = [];
+        for ($i = 0; $i < 3; $i++) {
+            $date = Carbon::now()->subMonths($i);
+            $month = $date->format('Y-m');
+
+            $completedProjectsCount = Project::where('user_id', $userId)
+                ->where('status', 2)
+                ->whereYear('created_at', $date->year)
+                ->whereMonth('created_at', $date->month)
+                ->count();
+
+            $monthlyProjects[$month] = $completedProjectsCount;
+        }
+        $response = [
+            'months' => array_reverse(array_keys($monthlyProjects)),
+            'completedProjects' => array_reverse(array_values($monthlyProjects)),
+        ];
+
+        return response()->json($response);
+    }
+
+    public function deleteFolder($id)
+    {
+        $folder = Folder::findOrFail($id);
+        $folder->delete();
+        return response()->json(['message' => 'Folder deleted successfully']);
+    }
+
+    public function ProjectView($id)
+    {
+        $project = Project::findOrFail($id);
+        return view('projectview', ['task' => $project]);
+    }
+    public function updateFolder(Request $request, $id)
+    {
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255'
+        ]);
+        $folder = Folder::findOrFail($id);
+        $folder->name = $validatedData['name'];
+        $folder->save();
+        return response()->json(['message' => 'Folder updated successfully']);
+    }
+    public function getProjectCounts()
+    {
+        $ongoingCount = Project::where('status', 0)->count();
+        $upcomingCount = Project::where('status', 1)->count();
+        $completedCount = Project::where('status', 2)->count();
+        $totalCount = Project::count();
+
+        return response()->json([
+            'ongoing_projects_count' => $ongoingCount,
+            'upcoming_projects_count' => $upcomingCount,
+            'completed_projects_count' => $completedCount,
+            'total_projects_count' => $totalCount,
+        ]);
     }
 
 }

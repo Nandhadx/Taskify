@@ -12,7 +12,7 @@ class Project extends Model
 
     public static function getProjectsByFolderAndUser($folderId, $userId)
     {
-        return self::select('folder_id', 'user_id', 'name')
+        return self::select('folder_id', 'user_id' ,'id', 'name','project_details','project_code','project_location','status')
             ->where('folder_id', $folderId)
             ->where('user_id', $userId)
             ->get();

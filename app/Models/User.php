@@ -25,7 +25,8 @@ class User extends Authenticatable
         'Designation',
         'register_code',
         'type',
-        'password'
+        'password',
+        'phone'
     ];
 
     /**

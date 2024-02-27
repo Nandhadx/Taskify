@@ -1,116 +1,34 @@
 @extends('layouts.afterlogin')
 @section('content')
-    <style>
-        #projectChart {
-            max-width: 1000px;
-            height: 500px;
-        }
-
-        .form-step {
-            display: none;
-        }
-
-        .form-step.active {
-            display: block;
-        }
-
-        @media only screen and (max-width: 600px) {
-            #projectChart {
-                width: 100%;
-                height: 300px;
-            }
-
-            .hide-mobile {
-                display: none;
-            }
-        }
-
-        .loading-screen {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.8);
-            z-index: 9999;
-        }
-
-        .loading-spinner {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #3498db;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .chat {
-                margin-left: 0;
-                /* Remove left margin */
-                width: 100%;
-                /* Take full width */
-            }
-
-            .btn-group {
-                flex-direction: column;
-                /* Stack buttons vertically */
-            }
-
-            .btn-check {
-                padding-left: 0;
-                /* Remove left padding */
-                margin-bottom: 10px;
-                /* Add some space between buttons */
-            }
-        }
-    </style>
     <div class="page-wrapper">
+        <div class="page-header d-print-none">
+            <div class="container-xl">
+                <ul class="pagination ">
+                    <li class="page-item page-prev">
+                        <a href="#" class="btn btn-secondary btn-pill w-40" data-bs-toggle="modal"
+                            data-bs-target="#modal-report" style="background-color: #6F1517">
+                            Add Project
+                        </a>
+                    </li>
+                    <li class="page-item page-next">
+                        <a class="page-link" href="#">
+                            <div class="page-item-subtitle" id="date">next</div>
+                            <div class="page-item-title" id="time"></div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
         <div class="page-body">
-            <div class="container">
+            <div class="container-xl">
                 <div class="row">
-                    <div class="col-12">
-                        <div class="btn-list">
-                            <span class="">
-                                <div class="input-group mb-2">
-                                    <a href="#" class="btn btn-secondary btn-pill w-100" data-bs-toggle="modal"
-                                        data-bs-target="#modal-report" style="background-color: #6F1517">
-                                        Add Project
-                                    </a>
-                                </div>
-                            </span>
-                            <span class="">
-                                <div class="input-group mb-2">
-                                    <input type="text" class="form-control" placeholder="Search for…">
-                                    <button class="btn" type="button">Go!</button>
-                                </div>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-3 p-0">
-                        <div class="card">
-                            <div class="card-header">
+                    <div class="col-lg-3">
+                        <div class="card card_rounded">
+                            <div class="card-header mt-4">
                                 <ul class="nav nav-tabs card-header-tabs nav-fill" data-bs-toggle="tabs" role="tablist">
                                     <li class="nav-item" role="presentation">
-                                        <a href="#tabs-home-7" class="nav-link" data-bs-toggle="tab" aria-selected="false"
-                                            role="tab" tabindex="-1">
+                                        <a href="#tabs-home-7" class="nav-link card_rounded-top" data-bs-toggle="tab"
+                                            aria-selected="false" role="tab" tabindex="-1">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-folders" width="24" height="24"
                                                 viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
@@ -119,11 +37,10 @@
                                                 <path
                                                     d="M9 4h3l2 2h5a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" />
                                                 <path d="M17 17v2a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2h2" />
-                                            </svg>
-                                            Folder</a>
+                                            </svg>Folder</a>
                                     </li>
                                     <li class="nav-item" role="presentation">
-                                        <a href="#tabs-profile-7" class="nav-link" data-bs-toggle="tab"
+                                        <a href="#tabs-profile-7" class="nav-link card_rounded-top" data-bs-toggle="tab"
                                             aria-selected="false" role="tab" tabindex="-1">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-brand-teams" width="24"
@@ -137,12 +54,11 @@
                                                 <path d="M18 18a4 4 0 0 0 4 -4v-5h-4" />
                                                 <path d="M13.003 8.83a3 3 0 1 0 -1.833 -1.833" />
                                                 <path d="M15.83 8.36a2.5 2.5 0 1 0 .594 -4.117" />
-                                            </svg>
-                                            Team</a>
+                                            </svg>Team</a>
                                     </li>
                                     <li class="nav-item" role="presentation">
-                                        <a href="#tabs-people-7" class="nav-link" data-bs-toggle="tab" aria-selected="false"
-                                            role="tab" tabindex="-1">
+                                        <a href="#tabs-people-7" class="nav-link card_rounded-top" data-bs-toggle="tab"
+                                            aria-selected="false" role="tab" tabindex="-1">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-brand-teams" width="24"
                                                 height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -155,8 +71,7 @@
                                                 <path d="M18 18a4 4 0 0 0 4 -4v-5h-4" />
                                                 <path d="M13.003 8.83a3 3 0 1 0 -1.833 -1.833" />
                                                 <path d="M15.83 8.36a2.5 2.5 0 1 0 .594 -4.117" />
-                                            </svg>
-                                            People</a>
+                                            </svg>People</a>
                                     </li>
                                 </ul>
                             </div>
@@ -164,7 +79,7 @@
                                 <div class="tab-content">
                                     {{-- Folder --}}
                                     <div class="tab-pane" id="tabs-home-7" role="tabpanel">
-                                        <a href="#" class="btn mb-2 w-100 text-white" data-bs-toggle="modal"
+                                        <a href="#" class="btn mb-2 w-100  btn-pill text-white" data-bs-toggle="modal"
                                             data-bs-target="#modal-simple" style="background-color: #6F1517">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-folder-plus" width="24"
@@ -179,9 +94,69 @@
                                             </svg> New Folder
                                         </a>
                                         @foreach ($folders as $folder)
-                                            <div class="card">
+                                            <div class="card m-2 card_rounded">
                                                 <div class="card-header">
-                                                    <h3 class="card-title">{{ $folder->name }}</h3>
+                                                    <a href="#" class="btn-action class=" btn dropdown-toggle
+                                                        align-text-top" data-bs-boundary="viewport"
+                                                        data-bs-toggle="dropdown">
+                                                        <svg xmlns=" http://www.w3.org/2000/svg" class="icon"
+                                                            width="24" height="24" viewBox="0 0 24 24"
+                                                            stroke-width="2" stroke="currentColor" fill="none"
+                                                            stroke-linecap="round" stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none">
+                                                            </path>
+                                                            <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
+                                                            </path>
+                                                            <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
+                                                            </path>
+                                                            <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
+                                                            </path>
+                                                        </svg>
+                                                    </a>
+                                                    <span class="dropdown">
+                                                        <div class="dropdown-menu">
+                                                            <a class="dropdown-item delete_folder" href="#"
+                                                                data-folder-id="{{ $folder->id }}"
+                                                                data-folder-name="{{ $folder->name }}">
+                                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                                    class="icon icon dropdown-item-icon" width="24"
+                                                                    height="24" viewBox="0 0 24 24" stroke-width="1.5"
+                                                                    stroke="currentColor" fill="none"
+                                                                    stroke-linecap="round" stroke-linejoin="round">
+                                                                    <path stroke="none" d="M0 0h24v24H0z"
+                                                                        fill="none" />
+                                                                    <path d="M4 7l16 0" />
+                                                                    <path d="M10 11l0 6" />
+                                                                    <path d="M14 11l0 6" />
+                                                                    <path
+                                                                        d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+                                                                    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+                                                                </svg>
+                                                                Delete Folder
+                                                            </a>
+                                                            <a class="dropdown-item edit_folder" href="#"
+                                                                data-folder-id="{{ $folder->id }}"
+                                                                data-folder-name="{{ $folder->name }}">
+                                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                                    class="icon dropdown-item-icon" width="24"
+                                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                                    stroke="currentColor" fill="none"
+                                                                    stroke-linecap="round" stroke-linejoin="round">
+                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none">
+                                                                    </path>
+                                                                    <path
+                                                                        d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1">
+                                                                    </path>
+                                                                    <path
+                                                                        d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z">
+                                                                    </path>
+                                                                    <path d="M16 5l3 3"></path>
+                                                                </svg>
+                                                                Edit Folder
+                                                            </a>
+                                                        </div>
+                                                    </span>
+                                                    <h3 class="card-title card_title_small">{{ $folder->name }}</h3>
                                                     <div class="card-actions btn-actions">
                                                         <a href="#" class="btn-action addproject"
                                                             data-folder-id="{{ $folder->id }}"
@@ -199,8 +174,7 @@
                                                                 <path d="M5 15h14" />
                                                             </svg>
                                                         </a>
-                                                        <a href="#"
-                                                            class="btn-action btn-action2"><!-- Download SVG icon from http://tabler-icons.io/i/chevron-up -->
+                                                        <a href="#" class="btn-action btn-action2">
                                                             <svg xmlns="http://www.w3.org/2000/svg" class="icon"
                                                                 width="24" height="24" viewBox="0 0 24 24"
                                                                 stroke-width="2" stroke="currentColor" fill="none"
@@ -210,30 +184,7 @@
                                                                 <path d="M6 15l6 -6l6 6"></path>
                                                             </svg>
                                                         </a>
-                                                        <a href="#" class="btn-action class=" btn dropdown-toggle
-                                                            align-text-top" data-bs-boundary="viewport"
-                                                            data-bs-toggle="dropdown""><!-- Download SVG icon from http://tabler-icons.io/i/dots-vertical -->
-                                                            <svg xmlns=" http://www.w3.org/2000/svg" class="icon"
-                                                                width="24" height="24" viewBox="0 0 24 24"
-                                                                stroke-width="2" stroke="currentColor" fill="none"
-                                                                stroke-linecap="round" stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                                </path>
-                                                                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                                <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                                <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                            </svg>
-                                                        </a>
-                                                        <span class="dropdown">
-                                                            <div class="dropdown-menu dropdown-menu-end">
-                                                                <a class="dropdown-item" href="#">
-                                                                    Action
-                                                                </a>
-                                                                <a class="dropdown-item" href="#">
-                                                                    Another action
-                                                                </a>
-                                                            </div>
-                                                        </span>
+
                                                     </div>
                                                 </div>
                                                 <div style="display: none;" class="silder-body card-body p-0">
@@ -244,47 +195,26 @@
                                                         @foreach ($projects as $project)
                                                             <div class="list-group-item">
                                                                 <div class="row align-items-center">
-                                                                    <div class="col-auto"><span
-                                                                            class="badge bg-red"></span>
-                                                                    </div>
                                                                     <div class="col-auto">
-                                                                        <a href="#">
-                                                                            <span class="avatar"
-                                                                                style="background-image: url(./static/avatars/000m.jpg)"></span>
-                                                                        </a>
+                                                                        @if ($project->status == 1)
+                                                                            <span class="badge bg-orange"></span>
+                                                                        @elseif($project->status == 2)
+                                                                            <span class="badge bg-success"></span>
+                                                                        @elseif($project->status == 0)
+                                                                            <span class="badge bg-red"></span>
+                                                                        @endif
                                                                     </div>
                                                                     <div class="col text-truncate">
-                                                                        <a href="#"
+                                                                        <a href="{{ route('admin.project.view', ['id' => $project->id]) }}"
                                                                             class="text-reset d-block">{{ $project->name }}</a>
                                                                         <div
                                                                             class="d-block text-secondary text-truncate mt-n1">
-                                                                            Change deprecated html tags to text decoration
-                                                                            classes
-                                                                            (#29604)
+                                                                            {{ $project->project_details }}
                                                                         </div>
-                                                                    </div>
-                                                                    <div class="col-auto">
-                                                                        <a href="#"
-                                                                            class="list-group-item-actions"><!-- Download SVG icon from http://tabler-icons.io/i/star -->
-                                                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                                                class="icon" width="24"
-                                                                                height="24" viewBox="0 0 24 24"
-                                                                                stroke-width="2" stroke="currentColor"
-                                                                                fill="none" stroke-linecap="round"
-                                                                                stroke-linejoin="round">
-                                                                                <path stroke="none" d="M0 0h24v24H0z"
-                                                                                    fill="none"></path>
-                                                                                <path
-                                                                                    d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                                </path>
-                                                                                <path
-                                                                                    d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                                </path>
-                                                                                <path
-                                                                                    d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
-                                                                                </path>
-                                                                            </svg>
-                                                                        </a>
+                                                                        <div
+                                                                            class="d-block text-secondary text-truncate mt-n1">
+                                                                            {{ $project->project_code }}
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -296,8 +226,9 @@
                                     </div>
                                     {{-- Team --}}
                                     <div class="tab-pane" id="tabs-profile-7" role="tabpanel">
-                                        <a href="#" class="btn btn  mb-2 w-100 text-white" data-bs-toggle="modal"
-                                            data-bs-target="#modal-team-simple" style="background-color: #6F1517">
+                                        <a href="#" class="btn btn  mb-2 w-100 btn-pill text-white"
+                                            data-bs-toggle="modal" data-bs-target="#modal-team-simple"
+                                            style="background-color: #6F1517">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-brand-teams" width="24"
                                                 height="24" viewBox="0 0 24 24" stroke-width="2"
@@ -314,9 +245,36 @@
                                             </svg> Add Team
                                         </a>
                                         @foreach ($teams as $team)
-                                            <div class="card">
+                                            <div class="card m-2 card_rounded">
                                                 <div class="card-header">
-                                                    <h3 class="card-title">{{ $team->name }}</h3>
+                                                    <a href="#" class="btn-action class=" btn dropdown-toggle
+                                                        align-text-top" data-bs-boundary="viewport"
+                                                        data-bs-toggle="dropdown">
+                                                        <svg xmlns=" http://www.w3.org/2000/svg" class="icon"
+                                                            width="24" height="24" viewBox="0 0 24 24"
+                                                            stroke-width="2" stroke="currentColor" fill="none"
+                                                            stroke-linecap="round" stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none">
+                                                            </path>
+                                                            <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
+                                                            </path>
+                                                            <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
+                                                            </path>
+                                                            <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0">
+                                                            </path>
+                                                        </svg>
+                                                    </a>
+                                                    <span class="dropdown">
+                                                        <div class="dropdown-menu dropdown-menu-end">
+                                                            <a class="dropdown-item" href="#">
+                                                                Action
+                                                            </a>
+                                                            <a class="dropdown-item" href="#">
+                                                                Another action
+                                                            </a>
+                                                        </div>
+                                                    </span>
+                                                    <h3 class="card-title card_title_small">{{ $team->name }}</h3>
                                                     <div class="card-actions btn-actions">
                                                         <a href="#" class="btn-action adduser"
                                                             data-team-id="{{ $team->id }}"
@@ -345,30 +303,7 @@
                                                                 <path d="M6 15l6 -6l6 6"></path>
                                                             </svg>
                                                         </a>
-                                                        <a href="#" class="btn-action class=" btn dropdown-toggle
-                                                            align-text-top" data-bs-boundary="viewport"
-                                                            data-bs-toggle="dropdown""><!-- Download SVG icon from http://tabler-icons.io/i/dots-vertical -->
-                                                            <svg xmlns=" http://www.w3.org/2000/svg" class="icon"
-                                                                width="24" height="24" viewBox="0 0 24 24"
-                                                                stroke-width="2" stroke="currentColor" fill="none"
-                                                                stroke-linecap="round" stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                                </path>
-                                                                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                                <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                                <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                            </svg>
-                                                        </a>
-                                                        <span class="dropdown">
-                                                            <div class="dropdown-menu dropdown-menu-end">
-                                                                <a class="dropdown-item" href="#">
-                                                                    Action
-                                                                </a>
-                                                                <a class="dropdown-item" href="#">
-                                                                    Another action
-                                                                </a>
-                                                            </div>
-                                                        </span>
+
                                                     </div>
                                                 </div>
                                                 <div style="display: none;" class="silder-body card-body p-0">
@@ -385,7 +320,7 @@
                                                                     <div class="col-auto">
                                                                         <a href="#">
                                                                             <span class="avatar"
-                                                                                style="background-image: url(./static/avatars/000m.jpg)"></span>
+                                                                                style="background-image: url(<?php echo env('APP_URL'); ?>/dist/img/demouser.jpg)"></span>
                                                                         </a>
                                                                     </div>
                                                                     <div class="col text-truncate">
@@ -398,16 +333,9 @@
                                                                         @else
                                                                             <p>User not found</p>
                                                                         @endif
-                                                                        <div
-                                                                            class="d-block text-secondary text-truncate mt-n1">
-                                                                            Change deprecated html tags to text decoration
-                                                                            classes
-                                                                            (#29604)
-                                                                        </div>
                                                                     </div>
                                                                     <div class="col-auto">
-                                                                        <a href="#"
-                                                                            class="list-group-item-actions"><!-- Download SVG icon from http://tabler-icons.io/i/star -->
+                                                                        <a href="#" class="list-group-item-actions">
                                                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                                                 class="icon" width="24"
                                                                                 height="24" viewBox="0 0 24 24"
@@ -438,8 +366,9 @@
                                     </div>
                                     {{-- People --}}
                                     <div class="tab-pane" id="tabs-people-7" role="tabpanel">
-                                        <a href="#" class="btn btn  mb-2 w-100 text-white" data-bs-toggle="modal"
-                                            data-bs-target="#modal-people-simple" style="background-color: #6F1517">
+                                        <a href="#" class="btn btn  mb-2 w-100 btn-pill text-white"
+                                            data-bs-toggle="modal" data-bs-target="#modal-people-simple"
+                                            style="background-color: #6F1517">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                 class="icon icon-tabler icon-tabler-brand-teams" width="24"
                                                 height="24" viewBox="0 0 24 24" stroke-width="2"
@@ -456,26 +385,12 @@
                                             </svg> Add People
                                         </a>
                                         @foreach ($peoples as $people)
-                                            <div class="card">
+                                            <div class="card m-2 card_rounded">
                                                 <div class="card-header">
-                                                    <h3 class="card-title">{{ $people->name }}</h3>
+                                                    <span class="avatar me-3"
+                                                        style="background-image: url(<?php echo env('APP_URL'); ?>/dist/img/demouser.jpg)"></span>
+                                                    <h3 class="card-title card_title_small">{{ $people->name }}</h3>
                                                     <div class="card-actions btn-actions">
-                                                        {{-- <a href="#" class="btn-action adduser"
-                                                            data-team-id="{{ $people->id }}"
-                                                            data-team-name="{{ $people->name }}">
-                                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                                class="icon icon-tabler icon-tabler-file-stack"
-                                                                width="24" height="24" viewBox="0 0 24 24"
-                                                                stroke-width="2" stroke="currentColor" fill="none"
-                                                                stroke-linecap="round" stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                                <path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4" />
-                                                                <path d="M5 21h14" />
-                                                                <path d="M5 18h14" />
-                                                                <path d="M5 15h14" />
-                                                            </svg>
-                                                        </a> --}}
                                                         <a href="#" class="btn-action chatpeople"
                                                             data-people-id="{{ $people->id }}"
                                                             data-people-name="{{ $people->name }}">
@@ -491,42 +406,6 @@
                                                                     d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" />
                                                             </svg>
                                                         </a>
-
-
-                                                        {{-- <a href="#" class="btn-action btn-action2">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon"
-                                                                width="24" height="24" viewBox="0 0 24 24"
-                                                                stroke-width="2" stroke="currentColor" fill="none"
-                                                                stroke-linecap="round" stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                                </path>
-                                                                <path d="M6 15l6 -6l6 6"></path>
-                                                            </svg>
-                                                        </a> --}}
-                                                        {{-- <a href="#" class="btn-action class=" btn dropdown-toggle
-                                                            align-text-top" data-bs-boundary="viewport"
-                                                            data-bs-toggle="dropdown">
-                                                            <svg xmlns=" http://www.w3.org/2000/svg" class="icon"
-                                                                width="24" height="24" viewBox="0 0 24 24"
-                                                                stroke-width="2" stroke="currentColor" fill="none"
-                                                                stroke-linecap="round" stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none">
-                                                                </path>
-                                                                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                                <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                                <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
-                                                            </svg>
-                                                        </a> --}}
-                                                        {{-- <span class="dropdown">
-                                                            <div class="dropdown-menu dropdown-menu-end">
-                                                                <a class="dropdown-item" href="#">
-                                                                    Action
-                                                                </a>
-                                                                <a class="dropdown-item" href="#">
-                                                                    Another action
-                                                                </a>
-                                                            </div>
-                                                        </span> --}}
                                                     </div>
                                                 </div>
                                             </div>
@@ -536,80 +415,264 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-9">
+                    <div class="col-lg-9">
                         <div class="row">
-                            <div class="chat mb-3">
-                                <div class="btn-group w-100" role="group">
-
-                                    <input type="radio" class="btn-check btn-primary" name="projectStatus"
-                                        id="completedProjects" autocomplete="off">
-                                    <label for="completedProjects" style="background-color: #6F1517;"
-                                        class="btn btn-primary">{{ $comprojects }} -Completed Projects</label>
-
-                                    <input type="radio" class="btn-check btn-secondary" name="projectStatus"
-                                        id="onHoldProjects" autocomplete="off">
-                                    <label for="onHoldProjects" class="btn">{{ $ongoings }} -On Hold
-                                        Projects</label>
-
-                                    <input type="radio" class="btn-check btn-warning" name="projectStatus"
-                                        id="ongoingProjects" autocomplete="off">
-                                    <label for="ongoingProjects" style="background-color: #6F1517;"
-                                        class="btn btn-warning">{{ $onholds }} -Ongoing Projects</label>
+                            <div class="col-lg-7">
+                                <div class="row row-deck row-cards">
+                                    <div class="col-sm-6 col-lg-6">
+                                        <div class="card card_rounded" id="ongoing-projects-card">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="subheader">OnHold Projects</div>
+                                                </div>
+                                                <div class="h1 mb-3" id="ongoing-projects-count"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-6">
+                                        <div class="card card_rounded" id="upcoming-projects-card">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="subheader">Ongoing Projects</div>
+                                                </div>
+                                                <div class="h1 mb-3" id="upcoming-projects-count"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row row-deck row-cards mt-1">
+                                    <div class="col-sm-6 col-lg-6">
+                                        <div class="card card_rounded" id="completed-projects-card">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="subheader">Completed Project</div>
+                                                </div>
+                                                <div class="h1 mb-3" id="completed-projects-count"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-6">
+                                        <div class="card card_rounded" id="total-projects-card">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="subheader">Total Projects</div>
+                                                </div>
+                                                <div class="h1 mb-3" id="total-projects-count"></div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="col-md-12">
-                                <canvas id="projectChart"></canvas>
-
+                            <div class="col-lg-5">
+                                <canvas id="monthlyProjectsChart" width="400" height="400"></canvas>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                <div class="row">
+                <div class="row mt-5">
+                    <div class="col-md-8">
+                        <div class="row row-cards">
+                            <div class="col-md-4">
+                                <select class="form-select form-control-rounded" id="year" name="year">
+                                    <option value="" selected disabled>Year</option>
+                                    <!-- Generate options for years dynamically -->
+                                    <?php
+                                    for ($year = date('Y'); $year >= 2000; $year--) {
+                                        echo "<option value='$year'>$year</option>";
+                                    }
+                                    ?>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-select form-control-rounded" id="month" name="month">
+                                    <option value="" selected disabled>Month</option>
+                                    <!-- Generate options for months dynamically -->
+                                    <?php
+                                    for ($month = 1; $month <= 12; $month++) {
+                                        echo "<option value='$month'>" . date('F', mktime(0, 0, 0, $month, 1)) . '</option>';
+                                    }
+                                    ?>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-select form-control-rounded" id="status" name="status">
+                                    <option value="" selected disabled>Status</option>
+                                    <option value="1">Completed</option>
+                                    <option value="2">Ongoing</option>
+                                    <option value="3">Start</option>
+                                    <option value="0">Total</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="row row-cards">
+                            <div class="col-md-2">
+                                <a href="#" id="clearinputs" class="btn btn-pill text-white"
+                                    style="background-color: #6F1517">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-recycle"
+                                        width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5"
+                                        stroke="currentColor" fill="none" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M12 17l-2 2l2 2" />
+                                        <path d="M10 19h9a2 2 0 0 0 1.75 -2.75l-.55 -1" />
+                                        <path d="M8.536 11l-.732 -2.732l-2.732 .732" />
+                                        <path d="M7.804 8.268l-4.5 7.794a2 2 0 0 0 1.506 2.89l1.141 .024" />
+                                        <path d="M15.464 11l2.732 .732l.732 -2.732" />
+                                        <path d="M18.196 11.732l-4.5 -7.794a2 2 0 0 0 -3.256 -.14l-.591 .976" />
+                                    </svg>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="#" id="filterinputs" class="btn btn-pill text-white w-100"
+                                    style="background-color: #6F1517">
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                        class="icon icon-tabler icon-tabler-adjustments" width="24" height="24"
+                                        viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                                        <path d="M6 4v4" />
+                                        <path d="M6 12v8" />
+                                        <path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                                        <path d="M12 4v10" />
+                                        <path d="M12 18v2" />
+                                        <path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                                        <path d="M18 4v1" />
+                                        <path d="M18 9v11" />
+                                    </svg>
+                                    Filter
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{{ route('getfilter') }}" class="btn btn-pill text-white"
+                                    style="background-color: #6F1517">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clear-all"
+                                        width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
+                                        stroke="currentColor" fill="none" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M8 6h12" />
+                                        <path d="M6 12h12" />
+                                        <path d="M4 18h12" />
+                                    </svg>
+                                    See All
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                     <div class="col-md-12">
-                        <div class="card mt-5">
-                            <div class="card-header">
-                                <h3 class="card-title">Project</h3>
-                                <div class="card-actions">
-                                    <a href="#" class="btn chat-page text-white" style="background-color: #6F1517">
-                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                            class="icon icon-tabler icon-tabler-messages" width="24" height="24"
-                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                            stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path
-                                                d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
-                                            <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
-                                        </svg>
-                                        Chat Now
-                                    </a>
-                                    <a href="{{ route('getfilter') }}" class="btn text-white"
-                                        style="background-color: #6F1517">
-                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                            class="icon icon-tabler icon-tabler-clear-all" width="24" height="24"
-                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                            stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M8 6h12" />
-                                            <path d="M6 12h12" />
-                                            <path d="M4 18h12" />
-                                        </svg>
-                                        See All
-                                    </a>
+                        <div id="preloader" class="p-5" style="display: none;">
+                            <div class='timeline-item'
+                                style='background: #fff; border: 1px solid; border-color: #e5e6e9 #dfe0e4 #d0d1d5; padding: 15px; margin: 0 auto; max-width: 1200px;'>
+                                <div class='animated-background'
+                                    style='animation-duration: 1s; animation-fill-mode: forwards; animation-iteration-count: infinite; animation-name: placeHolderShimmer; animation-timing-function: linear; background: #f6f7f8; background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%); background-size: 800px 104px; height: 140px; position: relative;'>
+                                    <div class='background-masker title'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 10px;'>
+                                    </div>
+                                    <div class='background-masker title-w'
+                                        style='background: #fff; position: absolute; height: 15px; right: 55px; width: 300px;'>
+                                    </div>
+                                    <div class='background-masker sub-title-w'
+                                        style='background: #fff; position: absolute; height: 5px; right: 55px; width: 330px; top: 15px;'>
+                                    </div>
+                                    <div class='background-masker row1'
+                                        style='background: #fff; position: absolute; height: 10px; width: 100%; top: 20px;'>
+                                    </div>
+                                    <div class='background-masker row2'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 40px;'>
+                                    </div>
+                                    <div class='background-masker row3'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 60px;'>
+                                    </div>
+                                    <div class='background-masker row4'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 80px;'>
+                                    </div>
+                                    <div class='background-masker row5'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 100px;'>
+                                    </div>
+                                    <div class='background-masker row6'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 120px;'>
+                                    </div>
+                                    <div class='background-masker col1'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 40px;'>
+                                    </div>
+                                    <div class='background-masker col2'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 140px;'>
+                                    </div>
+                                    <div class='background-masker col3'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 240px;'>
+                                    </div>
+                                    <div class='background-masker col4'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 340px;'>
+                                    </div>
+                                    <div class='background-masker col5'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 440px;'>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="table-responsive" id="projectTableContainer">
+                        </div>
+                        <div class="table-responsive" id="projectTableContainer">
+                            <div class='timeline-item m-5'
+                                style='background: #fff; border: 1px solid; border-color: #e5e6e9 #dfe0e4 #d0d1d5; padding: 15px; margin: 0 auto; max-width: 1200px;'>
+                                <div class='animated-background'
+                                    style='animation-duration: 1s; animation-fill-mode: forwards; animation-iteration-count: infinite; animation-name: placeHolderShimmer; animation-timing-function: linear; background: #f6f7f8; background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%); background-size: 800px 104px; height: 140px; position: relative;'>
+                                    <div class='background-masker title'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 10px;'>
+                                    </div>
+                                    <div class='background-masker title-w'
+                                        style='background: #fff; position: absolute; height: 15px; right: 55px; width: 300px;'>
+                                    </div>
+                                    <div class='background-masker sub-title-w'
+                                        style='background: #fff; position: absolute; height: 5px; right: 55px; width: 330px; top: 15px;'>
+                                    </div>
+                                    <div class='background-masker row1'
+                                        style='background: #fff; position: absolute; height: 10px; width: 100%; top: 20px;'>
+                                    </div>
+                                    <div class='background-masker row2'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 40px;'>
+                                    </div>
+                                    <div class='background-masker row3'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 60px;'>
+                                    </div>
+                                    <div class='background-masker row4'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 80px;'>
+                                    </div>
+                                    <div class='background-masker row5'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 100px;'>
+                                    </div>
+                                    <div class='background-masker row6'
+                                        style='background: #fff; position: absolute; height: 5px; width: 100%; top: 120px;'>
+                                    </div>
+                                    <div class='background-masker col1'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 40px;'>
+                                    </div>
+                                    <div class='background-masker col2'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 140px;'>
+                                    </div>
+                                    <div class='background-masker col3'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 240px;'>
+                                    </div>
+                                    <div class='background-masker col4'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 340px;'>
+                                    </div>
+                                    <div class='background-masker col5'
+                                        style='background: #fff; position: absolute; width: 5px; height: 110px; top: 30px; left: 440px;'>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="card-footer d-flex align-items-center" id="paginationContainer">
-                            </div>
+                        </div>
+                        <div class="card-footer d-flex align-items-center" id="paginationContainer">
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="renderchatpage"></div>
+
+
+    {{-- Start  Models --}}
     <div class="modal modal-blur fade" id="modal-simple" tabindex="-1" style="display: none;" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <form class="card" id="folderForm">
@@ -781,7 +844,6 @@
             </form>
         </div>
     </div>
-
     <div class="modal modal-blur fade" id="modal-report" tabindex="-1" style="display: none;" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -811,7 +873,8 @@
                             </div>
                             <div id="dynamicFields" style="height: 500px; overflow: hidden; overflow-y: scroll;">
                                 <div class="mb-3 row">
-                                    <label for="projectName" class="col-3 col-form-label required">Project Name</label>
+                                    <label for="projectName" class="col-3 col-form-label required">Project
+                                        Name</label>
                                     <div class="col">
                                         <input type="text" pattern="[a-zA-Z]*" id="projectName" name="projectName"
                                             class="form-control step-one-input" placeholder="Enter project name">
@@ -833,7 +896,8 @@
                                         <input type="file" id="projectAttachment" name="projectAttachment[]"
                                             class="step-one-input form-control-file form-control" multiple
                                             onchange="displaySelectedFiles()">
-                                        <small class="form-hint">Hold down the Ctrl key (Windows) or Command key (Mac) to
+                                        <small class="form-hint">Hold down the Ctrl key (Windows) or Command key (Mac)
+                                            to
                                             select multiple files.</small>
                                     </div>
                                 </div>
@@ -844,7 +908,8 @@
                                     </div>
                                 </div>
                                 <div class="mb-3 row">
-                                    <label for="projectCost" class="col-3 col-form-label required">Project Cost</label>
+                                    <label for="projectCost" class="col-3 col-form-label required">Project
+                                        Cost</label>
                                     <div class="col">
                                         <input type="number" id="projectCost" name="projectCost"
                                             class="form-control step-one-input" placeholder="Enter project cost"
@@ -892,7 +957,8 @@
                             <h5 class="modal-title">Workers Details</h5>
                             <div class="modal-body">
                                 <div class="btn btn-warning" onclick="removeWorker()">Remove Worker</div>
-                                <div class="btn btn-primary" onclick="addWorker(event)">Add Worker</div>
+                                <div class="btn btn-primary add-worker-button">Add Worker</div>
+
                             </div>
                             <div id="workerFormsContainer" style="height: 415px; overflow: hidden; overflow-y: scroll;">
                                 <div class="worker-form">
@@ -909,7 +975,8 @@
                                         <div class="col">
                                             <input type="email" id="workerEmail" name="workerEmail[]"
                                                 class="form-control worker-input" placeholder="Enter email">
-                                            <small class="form-hint">We'll never share your email with anyone else.</small>
+                                            <small class="form-hint">We'll never share your email with anyone
+                                                else.</small>
                                         </div>
                                     </div>
                                     <div class="mb-3 row">
@@ -1022,7 +1089,8 @@
                                 <input type="email" class="form-control" placeholder="Email" name="emails[]">
                             </div>
                             <div class="mb-3">
-                                <input type="text" class="form-control" name="usernames[]" placeholder="Username">
+                                <input type="text" class="form-control" name="usernames[]"
+                                    placeholder="Username">
                             </div>
                         </div>
                         @csrf
@@ -1040,49 +1108,71 @@
             </div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        var data = {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-            datasets: [{
-                    label: 'Completed Projects',
-                    data: [5, 8, 12, 10, 15, 20, 18, 22, 25, 30, 28, 35],
-                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
-                    borderColor: 'rgba(75, 192, 192, 1)',
-                    borderWidth: 1
-                },
-                {
-                    label: 'On Hold Projects',
-                    data: [2, 3, 5, 4, 6, 8, 7, 9, 10, 12, 11, 14],
-                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
-                    borderColor: 'rgba(255, 99, 132, 1)',
-                    borderWidth: 1
-                },
-                {
-                    label: 'Ongoing Projects',
-                    data: [8, 10, 15, 12, 18, 20, 17, 22, 24, 28, 26, 30],
-                    backgroundColor: 'rgba(255, 206, 86, 0.6)',
-                    borderColor: 'rgba(255, 206, 86, 1)',
-                    borderWidth: 1
-                }
-            ]
-        };
-        var options = {
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            },
-            responsive: true,
-            maintainAspectRatio: false
-        };
-        var ctx = document.getElementById('projectChart').getContext('2d');
-        var myBarChart = new Chart(ctx, {
-            type: 'bar',
-            data: data,
-            options: options
-        });
-    </script>
+    <div class="modal modal-blur fade" id="confirmDeleteModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-status bg-danger"></div>
+                <div class="modal-body text-center py-4">
+                    <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24"
+                        height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                        <path d="M12 9v4"></path>
+                        <path
+                            d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z">
+                        </path>
+                        <path d="M12 16h.01"></path>
+                    </svg>
+                    <h3>Are you sure?</h3>
+                    <div class="text-secondary">Do you really want to remove 84 files? What you've done cannot be undone.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="w-100">
+                        <div class="row">
+                            <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                                    Cancel
+                                </a></div>
+                            <div class="col"><a href="#" class="btn btn-danger w-100"
+                                    data-bs-dismiss="modal">
+                                    Delete
+                                </a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Edit Folder Modal -->
+    <div class="modal fade" id="editFolderModal" tabindex="-1" role="dialog"
+        aria-labelledby="editFolderModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editFolderModalLabel">Edit Folder</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="editFolderForm">
+                    <div class="modal-body">
+                        <input type="hidden" id="folder_id" name="folder_id">
+                        <div class="form-group">
+                            <label for="folder_name">Folder Name</label>
+                            <input type="text" class="form-control" id="folder_name" name="folder_name">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script>
         $(document).ready(function() {
             var usersContainer = $('#usersContainer');
@@ -1170,8 +1260,6 @@
 
             $('#saveprojectBtn2').click(function() {
                 var formData2 = new FormData(userForm[0]);
-
-                // Remove the null values from the form data
                 for (var pair of formData2.entries()) {
                     if (pair[1] === null) {
                         formData2.delete(pair[0]);
@@ -1209,36 +1297,10 @@
                 });
             });
         });
-
-
-
-        $(document).ready(function() {
-            $('.chat-page').on('click', function() {
-                if ($('.renderchatpage').is(':visible')) {
-                    hideChatPage();
-                } else {
-                    loadChatPage();
-                }
-            });
-
-            function loadChatPage() {
-                $.ajax({
-                    url: '/admin/chat',
-                    method: 'GET',
-                    success: function(response) {
-                        $('.renderchatpage').html(response).show();
-                    },
-                    error: function(error) {
-                        console.error('Error loading chat page:', error);
-                    }
-                });
-            }
-
-            function hideChatPage() {
-                $('.renderchatpage').hide();
-            }
-
-        });
+        $(document).on('click', '.add-worker-button', function(event) {
+        event.preventDefault();
+        addWorker();
+    });
 
         function submitForm() {
             event.preventDefault();
@@ -1342,25 +1404,29 @@
             });
         }
 
+        let projectWorkerForms = {};
         function addWorker() {
             var clonedForm = document.querySelector('.worker-form').cloneNode(true);
             clonedForm.classList.remove('worker-form');
             clonedForm.style.display = 'block';
+            var newID = 'worker-form-' + Math.random().toString(36).substr(2, 9);
+            clonedForm.id = newID;
             if (!projectWorkerForms[projectName]) {
                 projectWorkerForms[projectName] = [];
             }
-            projectWorkerForms[projectName].push(clonedForm);
+            projectWorkerForms[projectName].push(newID);
             document.getElementById('workerFormsContainer').appendChild(clonedForm);
             updateRemoveButtonVisibility();
         }
 
-
-
         function removeWorker() {
             const forms = projectWorkerForms[projectName];
             if (forms && forms.length > 0) {
-                const removedForm = forms.pop();
-                removedForm.remove();
+                const removedFormID = forms.pop();
+                const removedForm = document.getElementById(removedFormID);
+                if (removedForm) {
+                    removedForm.remove();
+                }
                 updateRemoveButtonVisibility();
             }
         }
@@ -1376,10 +1442,14 @@
             }
         }
         document.addEventListener('DOMContentLoaded', function() {
-            document.querySelector('.step-one-next').addEventListener('click', function(event) {
+            const stepOneNextButton = document.querySelector('.step-one-next');
+            const workerNextButtons = document.querySelectorAll('.worker-next');
+
+            stepOneNextButton.addEventListener('click', function(event) {
                 event.preventDefault();
                 const inputFields = document.querySelectorAll('.step-one-input');
                 let isValid = true;
+
                 inputFields.forEach(input => {
                     const value = input.value.trim();
                     if (!value) {
@@ -1389,57 +1459,33 @@
                         hideErrorMessage(input);
                     }
                 });
+
                 if (isValid) {
-                    const errorMessages = document.querySelectorAll('.text-danger');
-                    if (errorMessages.length === 0) {
-                        nextStep();
-                    }
+                    nextStep();
                 }
             });
 
-            function showErrorMessage(input, message) {
-                const errorContainer = document.createElement('div');
-                errorContainer.classList.add('text-danger', 'mt-1');
-                errorContainer.textContent = message;
-                const existingError = input.parentElement.querySelector('.text-danger');
-                if (existingError) {
-                    existingError.textContent = message;
-                } else {
-                    input.parentElement.appendChild(errorContainer);
-                }
-            }
+            workerNextButtons.forEach(button => {
+                button.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    const workerForm = button.closest('.form-step');
+                    const workerInputFields = workerForm.querySelectorAll('.worker-input');
+                    let isValidWorker = true;
 
-            function hideErrorMessage(input) {
-                const existingError = input.parentElement.querySelector('.text-danger');
-                if (existingError) {
-                    existingError.remove();
-                }
-            }
-        });
-        const workerNextButtons = document.querySelectorAll('.worker-next');
-        workerNextButtons.forEach(button => {
-            button.addEventListener('click', function(event) {
-                event.preventDefault();
-                const workerForm = button.closest('.form-step');
-                const workerInputFields = workerForm.querySelectorAll('.worker-input');
-                let isValidWorker = true;
+                    workerInputFields.forEach(input => {
+                        const value = input.value.trim();
+                        if (!value) {
+                            showErrorMessage(input, 'This field is required.');
+                            isValidWorker = false;
+                        } else {
+                            hideErrorMessage(input);
+                        }
+                    });
 
-                workerInputFields.forEach(input => {
-                    const value = input.value.trim();
-                    if (!value) {
-                        showErrorMessage(input, 'This field is required.');
-                        isValidWorker = false;
-                    } else {
-                        hideErrorMessage(input);
-                    }
-                });
-                if (isValidWorker) {
-                    const errorMessages = workerForm.querySelectorAll('.text-danger');
-                    if (errorMessages.length === 0) {
-
+                    if (isValidWorker) {
                         nextStep();
                     }
-                }
+                });
             });
         });
 
@@ -1462,70 +1508,6 @@
             }
         }
 
-        let projectWorkerForms = {};
-        const projectName = 'project1';
-
-        function displaySelectedFiles() {
-            var fileInput = document.getElementById('projectAttachment');
-            var selectedFilesContainer = document.getElementById('selectedFilesList');
-            selectedFilesContainer.innerHTML = '';
-
-            for (var i = 0; i < fileInput.files.length; i++) {
-                var listItem = document.createElement('div');
-                listItem.classList.add('list-group-item', 'list-group-item-action', 'd-flex', 'justify-content-between',
-                    'align-items-center');
-
-                var fileNameDiv = document.createElement('div');
-                fileNameDiv.textContent = fileInput.files[i].name;
-                listItem.appendChild(fileNameDiv);
-
-                var deleteButton = document.createElement('button');
-                deleteButton.classList.add('btn', 'btn-danger', 'btn-sm');
-                deleteButton.innerHTML = '&times;';
-                deleteButton.onclick = function(index) {
-                    return function() {
-                        removeFile(index);
-                    };
-                }(i);
-
-                listItem.appendChild(deleteButton);
-                selectedFilesContainer.appendChild(listItem);
-            }
-        }
-
-        function removeFile(index) {
-            var fileInput = document.getElementById('projectAttachment');
-            fileInput.value = '';
-            displaySelectedFiles();
-        }
-
-        function addMoreOption() {
-            var newOptionDiv = document.createElement('div');
-            newOptionDiv.classList.add('mb-3', 'row', 'position-relative');
-            var labelDiv = document.createElement('label');
-            labelDiv.classList.add('col-3', 'col-form-label', 'required');
-            labelDiv.textContent = 'New Field';
-            var inputDiv = document.createElement('div');
-            inputDiv.classList.add('col');
-            var inputField = document.createElement('input');
-            inputField.setAttribute('type', 'text');
-            inputField.setAttribute('name', 'newfield[]');
-            inputField.classList.add('form-control');
-            inputField.setAttribute('placeholder', 'Enter new field');
-            inputDiv.appendChild(inputField);
-            var deleteButton = document.createElement('button');
-            deleteButton.classList.add('btn', 'btn-danger', 'btn-sm');
-            deleteButton.style.width = '50px';
-            deleteButton.innerHTML =
-                '<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-minus" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l6 0" /></svg>'; // Font Awesome trash icon
-            deleteButton.onclick = function() {
-                newOptionDiv.remove();
-            };
-            newOptionDiv.appendChild(labelDiv);
-            newOptionDiv.appendChild(inputDiv);
-            newOptionDiv.appendChild(deleteButton);
-            document.querySelector('#dynamicFields').appendChild(newOptionDiv);
-        }
         let currentStep = 1;
 
         function showStep(stepNumber) {
@@ -1543,11 +1525,15 @@
         }
 
         function prevStep() {
-            if (currentStep > 1) {
-                currentStep--;
-                showStep(currentStep);
-            }
+    if (currentStep > 1) {
+        currentStep--;
+        showStep(currentStep);
+        if (currentStep === 1) {
+            submitForm();
         }
+    }
+}
+
         $(document).ready(function() {
             $('#saveFolderBtn').on('click', function() {
                 var folderName = $('#folderName').val();
@@ -1641,8 +1627,7 @@
                 });
             });
         });
-    </script>
-    <script>
+
         document.addEventListener('DOMContentLoaded', function() {
             var firstTab = document.querySelector('.nav-link[data-bs-toggle="tab"]');
             firstTab.classList.add('show', 'active');
@@ -1673,11 +1658,17 @@
                     }
                 });
             }
-
             $(document).on('click', '.pagination a', function(e) {
                 e.preventDefault();
                 var page = $(this).attr('href').split('page=')[1];
                 loadProjects(page);
+            });
+            $('#clearinputs').click(function(e) {
+                e.preventDefault();
+                $('#year').val('');
+                $('#month').val('');
+                $('#status').val('');
+                loadProjects();
             });
         });
         document.addEventListener('DOMContentLoaded', function() {
@@ -1690,7 +1681,7 @@
                     removeBtn.setAttribute('type', 'button');
                     removeBtn.classList.add('btn', 'btn-sm', 'btn-danger', 'mb-3');
                     removeBtn.textContent = 'Remove';
-                    removeBtn.style.backgroundColor = '#6F1517'; // Set background color
+                    removeBtn.style.backgroundColor = '#6F1517';
                     removeBtn.addEventListener('click', function() {
                         newFields.remove();
                     });
@@ -1701,7 +1692,7 @@
             }
         });
         $('#savepeopleBtn').on('click', function() {
-            var peopledata = $('#peopleform').serialize(); // Serialize the form data
+            var peopledata = $('#peopleform').serialize();
 
             $.ajaxSetup({
                 headers: {
@@ -1712,7 +1703,7 @@
             $.ajax({
                 type: 'POST',
                 url: '/admin/newpeople',
-                data: peopledata, // Send the serialized form data
+                data: peopledata,
                 success: function(response) {
                     if (response.success) {
                         Swal.fire('Success', response.message, 'success').then(function() {
@@ -1724,6 +1715,176 @@
                 error: function(response) {
                     Swal.fire('Error', response.responseJSON.message, 'error');
                     console.error('Error:', response);
+                }
+            });
+        });
+
+        function loadChartData() {
+            $('.preloader-wrapper').show();
+            $.ajax({
+                url: '/admin/monthly-completed-projects',
+                type: 'GET',
+                success: function(data) {
+                    $('.preloader-wrapper').hide();
+                    renderChart(data);
+                },
+                error: function(xhr, status, error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        function renderChart(data) {
+            var ctx = document.getElementById('monthlyProjectsChart').getContext('2d');
+            var myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.months,
+                    datasets: [{
+                        label: 'Completed Projects',
+                        data: data.completedProjects,
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            loadChartData();
+        });
+
+        function updateDateTime() {
+            var currentTime = new Date();
+            var date = currentTime.toLocaleDateString(undefined, {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            var time = currentTime.toLocaleTimeString(undefined, {
+                hour: 'numeric',
+                minute: 'numeric',
+                second: 'numeric'
+            });
+            document.getElementById("date").textContent = date;
+            document.getElementById("time").textContent = time;
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        $(document).ready(function() {
+
+            $('#ongoing-projects-count, #upcoming-projects-count, #completed-projects-count, #total-projects-count')
+                .html(
+                    '<div class="progress" style="display: inline-block; width: 100px;"><div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%; background-color: #6F1517!important;"></div></div>'
+                );
+            $.ajax({
+                url: "/admin/project-counts",
+                type: 'GET',
+                success: function(response) {
+                    $('#ongoing-projects-count').text(response.ongoing_projects_count);
+                    $('#upcoming-projects-count').text(response.upcoming_projects_count);
+                    $('#completed-projects-count').text(response.completed_projects_count);
+                    $('#total-projects-count').text(response.total_projects_count);
+                },
+                error: function(xhr, status, error) {
+                    console.error(error);
+                }
+            });
+            $('#filterinputs').on('click', function(e) {
+                e.preventDefault();
+                var year = $('#year').val();
+                var month = $('#month').val();
+                var status = $('#status').val();
+                $('#preloader').show();
+
+                $.ajax({
+                    url: '{{ route('admin.getProjectsfilter') }}',
+                    method: 'GET',
+                    data: {
+                        year: year,
+                        month: month,
+                        status: status
+                    },
+                    success: function(response) {
+                        $('#projectTableContainer').html(response.table);
+                        $('#paginationContainer').html(response.pagination);
+                    },
+                    error: function(error) {
+                        console.error('Error filtering data:', error);
+                    },
+                    complete: function() {
+                        $('#preloader').hide();
+                    }
+                });
+            });
+        });
+        $('.delete_folder').click(function(e) {
+            e.preventDefault();
+            var folderId = $(this).data('folder-id');
+            var folderName = $(this).data('folder-name');
+            var confirmModal = $('#confirmDeleteModal');
+            confirmModal.modal('show');
+            confirmModal.find('.modal-body').html(
+                '<svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 9v4"></path><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"></path><path d="M12 16h.01"></path></svg><h3>Are you sure?</h3><div class="text-secondary">Do you really want to remove the folder "' +
+                folderName + '"? What you\'ve done cannot be undone.</div>');
+            confirmModal.find('.btn-danger').click(function() {
+                $.ajax({
+                    url: '/admin/delete-folder/' + folderId,
+                    type: 'get',
+                    success: function(response) {
+                        $('.delete_folder[data-folder-id="' + folderId + '"]').closest('.card')
+                            .remove();
+                        confirmModal.modal('hide');
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(xhr.responseText);
+                    }
+                });
+            });
+        });
+        $('.edit_folder').click(function(e) {
+            e.preventDefault();
+            var folderId = $(this).data('folder-id');
+            var folderName = $(this).data('folder-name');
+            $('#editFolderModal').modal('show');
+            $('#editFolderModal').find('#folder_id').val(folderId);
+            $('#editFolderModal').find('#folder_name').val(folderName);
+        });
+
+        $('#editFolderForm').submit(function(e) {
+            e.preventDefault();
+            var folderId = $('#folder_id').val();
+            var folderName = $('#folder_name').val();
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            $.ajax({
+                url: '/admin/update-folder/' + folderId,
+                type: 'post',
+                data: {
+                    name: folderName
+                },
+                success: function(response) {
+                    $('.edit_folder[data-folder-id="' + folderId + '"]').data('folder-name',
+                        folderName);
+                    $('.edit_folder[data-folder-id="' + folderId + '"]').attr('data-folder-name',
+                        folderName);
+                    $('#editFolderModal').modal('hide');
+                },
+                error: function(xhr, status, error) {
+                    console.error(xhr.responseText);
                 }
             });
         });
