@@ -1298,9 +1298,9 @@
             });
         });
         $(document).on('click', '.add-worker-button', function(event) {
-        event.preventDefault();
-        addWorker();
-    });
+            event.preventDefault();
+            addWorker();
+        });
 
         function submitForm() {
             event.preventDefault();
@@ -1405,6 +1405,7 @@
         }
 
         let projectWorkerForms = {};
+
         function addWorker() {
             var clonedForm = document.querySelector('.worker-form').cloneNode(true);
             clonedForm.classList.remove('worker-form');
@@ -1525,14 +1526,14 @@
         }
 
         function prevStep() {
-    if (currentStep > 1) {
-        currentStep--;
-        showStep(currentStep);
-        if (currentStep === 1) {
-            submitForm();
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+                if (currentStep === 1) {
+                    submitForm();
+                }
+            }
         }
-    }
-}
 
         $(document).ready(function() {
             $('#saveFolderBtn').on('click', function() {

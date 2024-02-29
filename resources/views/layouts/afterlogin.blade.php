@@ -142,12 +142,12 @@
                             style="background-color: #ffffff;">
                             <a href="{{ route('admin.profile') }}"
                                 class="dropdown-item{{ Request::route()->getName() == 'admin.profile' ? ' active' : '' }}">Profile</a>
-                            <a href="#"
-                                class="dropdown-item{{ Request::route()->getName() == 'admin.profil3' ? ' active' : '' }}">Save Projects</a>
-                            <a href="./settings.html"
-                                class="dropdown-item{{ Request::route()->getName() == 'admin.profil3' ? ' active' : '' }}">Today Meetings</a>
-                                <a href="./settings.html"
-                                class="dropdown-item{{ Request::route()->getName() == 'admin.profil3' ? ' active' : '' }}">Add Visitor And Guest</a>
+                            <a href="{{route('admin.saveprojects')}}"
+                                class="dropdown-item{{ Request::route()->getName() == 'admin.saveprojects' ? ' active' : '' }}">Save Projects</a>
+                            <a href="{{route('admin.meeting')}}"
+                                class="dropdown-item{{ Request::route()->getName() == 'admin.meeting' ? ' active' : '' }}">Today Meetings</a>
+                                <a href="{{route('admin.visitor')}}"
+                                class="dropdown-item{{ Request::route()->getName() == 'admin.visitor' ? ' active' : '' }}">Add Visitor And Guest</a>
                             <div class="dropdown-divider"></div>
                             <a href="{{ route('logoutall') }}"
                                 class="dropdown-item{{ Request::route()->getName() == 'logoutall' ? ' active' : '' }}">Logoutall

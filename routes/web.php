@@ -45,6 +45,15 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::post('/admin/codeverifypost', [HomeController::class, 'codeverifypost'])->name('admin.codeverifypost'); // Post admin code verification
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home'); // Admin home
     Route::get('/admin/profile', [HomeController::class, 'adminprofile'])->name('admin.profile'); // Admin profile
+    Route::get('/admin/visitor', [HomeController::class, 'adminvisitor'])->name('admin.visitor'); // Admin profile
+    Route::get('/admin/visitors', [HomeController::class, 'adminvisitors'])->name('visitor.index'); // Admin profile
+    Route::post('/admin/visitors', [HomeController::class, 'adminvisitorsstore'])->name('visitor.store'); // Admin profile
+    Route::get('/admin/visitors/{id}', [HomeController::class, 'adminvisitorsdelete'])->name('visitor.destroy'); // Admin profile
+    Route::get('/admin/meeting', [HomeController::class, 'adminmeeting'])->name('admin.meeting'); // Admin profile
+    Route::post('/admin/meeting', [HomeController::class, 'adminmeetingpost'])->name('admin.meetingpost'); // Admin profile
+
+    Route::get('/admin/saveprojects', [HomeController::class, 'saveprojects'])->name('admin.saveprojects'); // Admin profile
+    Route::get('/admin/saveprojectsall', [HomeController::class, 'getProjectssaveall'])->name('admin.getProjectssaveall'); // Admin profile
     Route::post('/admin/profile/', [HomeController::class, 'adminprofilepost'])->name('admin.profile.post'); // Post admin profile
     Route::get('/admin/monthly-completed-projects', [HomeController::class, 'monthlyCompletedProjects'])->name('admin.chart.data'); // Monthly completed projects
     Route::get('/admin/project-counts', [HomeController::class, 'getProjectCounts']); // Get project counts for admin

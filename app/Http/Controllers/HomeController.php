@@ -10,6 +10,7 @@ use App\Models\TeamUser;
 use App\Models\Team;
 use App\Models\Projectfiles;
 use App\Models\User;
+use App\Models\Meeting;
 use App\Models\ProjectWorker;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\ProjectInvitation;
 use App\Models\Chat_request;
 use Carbon\Carbon;
+use Illuminate\Validation\Rule;
 
 class HomeController extends Controller
 {
@@ -36,12 +38,12 @@ class HomeController extends Controller
         $user = Auth::user();
         if ($user->type == 'admin') {
             $users = User::where('added_by', $user->id)->get();
-            $tasks = Project::where('user_id', $user->id)->paginate(10);
             $personproject = Project::where('user_id', $user->id)->get();
             $comprojects = Project::where('user_id', $user->id)->where('status', 2)->count();
             $ongoings = Project::where('user_id', $user->id)->where('status', 1)->count();
             $onholds = Project::where('user_id', $user->id)->where('status', 0)->count();
             $folders = Folder::where('user_id', $user->id)->get();
+            $tasks = Project::where('user_id', $user->id)->paginate(10);
             $teams = Team::where('admin_team_id', $user->id)->get();
             $peoples = User::where('added_by', $user->id)->where('type', 2)->get();
             Log::info('Admin user accessing adminHome', [
@@ -127,6 +129,27 @@ class HomeController extends Controller
             $tasks = Project::where('user_id', $user->id)->paginate(3);
             if ($request->ajax()) {
                 $view = view('projects', ['tasks' => $tasks])->render();
+                $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
+                return response()->json(['table' => $view, 'pagination' => $pagination]);
+            }
+        } else {
+            Log::warning('Unauthorized access to adminHome', [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+            ]);
+            return abort(403, 'Unauthorized');
+        }
+    }
+
+    public function getProjectssaveall(Request $request)
+    {
+        $user = Auth::user();
+        if ($user->type == 'admin') {
+            $tasks = Project::where('user_id', $user->id)
+                ->where('status', 1)
+                ->paginate(3);
+            if ($request->ajax()) {
+                $view = view('savedprojects', ['tasks' => $tasks])->render();
                 $pagination = $tasks->links('pagination::bootstrap-4')->toHtml();
                 return response()->json(['table' => $view, 'pagination' => $pagination]);
             }
@@ -735,6 +758,104 @@ class HomeController extends Controller
         $user = Auth::user();
         return view('adminprofile', ['user' => $user]);
     }
+    public function adminmeeting()
+    {
+        $user = Auth::user();
+        $tasks = Project::where('user_id', $user->id)->get();
+        $teams = Team::where('admin_team_id', $user->id)->get();
+        $Meetings = Meeting::where('user_id', $user->id)
+                       ->with('team', 'project')
+                       ->paginate(10);
+        return view('adminmeeting', [
+            'Teams' => $teams,
+            'Projects' => $tasks,
+            'Meetings' => $Meetings,
+        ]);
+    }
+    public function adminMeetingPost(Request $request)
+    {
+        $user = Auth::user();
+
+        $validatedData = $request->validate([
+            'meeting_name' => 'required|string|max:255',
+            'meeting_date' => 'required|date',
+            'meeting_start_time' => 'required|date_format:H:i',
+            'meeting_end_time' => 'required|date_format:H:i|after:meeting_start_time',
+        ]);
+        $meeting = new Meeting();
+        $meeting->meeting_name = $request->meeting_name;
+        $meeting->meeting_date = $request->meeting_date;
+        $meeting->meeting_start_time = $request->meeting_start_time;
+        $meeting->meeting_end_time = $request->meeting_end_time;
+        if ($request->has('team_id')) {
+            $meeting->team_id = $request->team_id;
+            $meeting->project_id = null;
+        } elseif ($request->has('project_id')) {
+            $meeting->project_id = $request->project_id;
+            $meeting->team_id = null;
+        } else {
+            return response()->json(['message' => 'Either team_id or project_id must be provided'], 422);
+        }
+
+        $meeting->user_id = $user->id;
+        $meeting->save();
+
+        return response()->json(['message' => 'Meeting created successfully']);
+    }
+
+    public function adminvisitor(Request $request)
+    {
+        $user = Auth::user();
+        return view('adminvisitor', ['user' => $user]);
+    }
+    public function adminvisitorsstore(Request $request)
+    {
+        $user = Auth::user();
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users'),
+            ],
+            'designation' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:255',
+        ]);
+        $visitor = new User();
+        $visitor->name = $validatedData['name'];
+        $visitor->added_by = $user->id;
+        $visitor->email = $validatedData['email'];
+        $visitor->designation = $validatedData['designation'];
+        $visitor->phone = $validatedData['phone'];
+        $visitor->type = 2;
+        $visitor->save();
+        return response()->json($visitor);
+    }
+
+    public function adminvisitors()
+    {
+        $visitors = User::where('type', 2)->get();
+        return response()->json($visitors);
+    }
+
+    public function adminvisitorsdelete($id)
+    {
+        // Find the visitor by id
+        $visitor = User::findOrFail($id);
+
+        // Delete the visitor
+        $visitor->delete();
+
+        // Return a success response
+        return response()->json(['message' => 'Visitor deleted successfully']);
+    }
+    public function saveprojects(Request $request)
+    {
+
+        return view('savedproject');
+    }
+
 
     public function adminprofilepost(Request $request)
     {

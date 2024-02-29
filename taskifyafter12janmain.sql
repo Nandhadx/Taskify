@@ -479,7 +479,7 @@ CREATE TABLE `users` (
   `connection_id` int(11) DEFAULT NULL,
   `user_status` enum('Offline','Online') COLLATE utf8mb4_unicode_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+--edit
 --
 -- Dumping data for table `users`
 --
