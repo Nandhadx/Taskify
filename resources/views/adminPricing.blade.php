@@ -1,13 +1,6 @@
 @extends('layouts.afterlogin')
 @section('content')
     <div class="page-wrapper">
-        @php
-
-    $counts = \App\Models\Help::AllCount($user);
-    var_dump($counts);exit();
-@endphp
-
-
         <div class="page-header d-print-none">
             <div class="container-xl">
                 <ul class="pagination ">

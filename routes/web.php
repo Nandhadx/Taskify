@@ -9,8 +9,6 @@ use App\Http\Controllers\TokenController;
 
 // Authentication routes
 Auth::routes();
-
-// Guest routes
 Route::get('/', [HandlerController::class, 'login'])->name('login.admin'); // Landing page for admin login
 Route::post('/signup', [RegisterController::class, 'signup'])->name('signup'); // User registration
 Route::post('/adminsignin', [RegisterController::class, 'adminsignin'])->name('adminsignin'); // Admin login
@@ -23,10 +21,7 @@ Route::get('/workerlogin', [HandlerController::class, 'workerlogin'])->name('wor
 Route::post('/workersignin', [RegisterController::class, 'workersignin'])->name('workersignin'); // Worker signin
 Route::get('/visitorlogin', [HandlerController::class, 'visitorlogin'])->name('login.visitor'); // Visitor login
 Route::post('/visitorsignup', [RegisterController::class, 'visitorsignup'])->name('visitorsignup'); // Visitor signup
-
-// User routes
 Route::middleware(['auth', 'user-access:user'])->group(function () {
-    // User-specific routes
     Route::get('/user/workercodeverify', [HomeController::class, 'workercodeverify'])->name('user.workercodeverify'); // User code verification
     Route::post('/user/workercodeverifypost', [HomeController::class, 'workercodeverifypost'])->name('user.workercodeverifypost'); // Post user code verification
     Route::get('/user/getProjectsfilter/', [HomeController::class, 'getProjectsfilteruser'])->name('user.getProjectsfilter'); // Get filtered projects for user
@@ -37,10 +32,7 @@ Route::middleware(['auth', 'user-access:user'])->group(function () {
     Route::get('userchat', [HomeController::class, 'userchat'])->name('userchat'); // User chat
     Route::get('/user/groupchatuser/{id}', [HomeController::class, 'usergroupchat'])->name('user.groupchat'); // User group chat
 });
-
-// Admin routes
 Route::middleware(['auth', 'user-access:admin'])->group(function () {
-    // Admin-specific routes
     Route::get('/admin/codeverify', [HomeController::class, 'codeverify'])->name('admin.codeverify'); // Admin code verification
     Route::post('/admin/codeverifypost', [HomeController::class, 'codeverifypost'])->name('admin.codeverifypost'); // Post admin code verification
     Route::get('/admin/home', [HomeController::class, 'adminHome'])->name('admin.home'); // Admin home
@@ -78,7 +70,6 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/admin/notify', [HomeController::class, 'notify'])->name('admin.notify'); // Admin notifications
     Route::get('groupchatadmin/{id}', [HomeController::class, 'admingroupchat'])->name('admin.groupchat'); // Group chat for admin
     Route::get('groupteamchatadmin/{id}', [HomeController::class, 'adminteamchat'])->name('admin.adminteamchat'); //team chat for admin
-    // Debug Routes
     Route::get('addpackage/{id}', [HomeController::class, 'addpackagedebug']); //team chat for admin
 });
 

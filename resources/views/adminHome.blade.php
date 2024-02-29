@@ -1,5 +1,11 @@
 @extends('layouts.afterlogin')
 @section('content')
+    @php
+        $user = Auth::user();
+        $allCount = \App\Models\Help::AllCount($user);
+        $package = \App\Models\Help::premiumpackage($user);
+        $ispremium = \App\Models\Help::isPremiumUser($user);
+    @endphp
     <div class="page-wrapper">
         <div class="page-header d-print-none">
             <div class="container-xl">
@@ -843,207 +849,227 @@
             </form>
         </div>
     </div>
+    @php
+    var_dump($allCount['projectCount']);
+    var_dump($package);
+    @endphp
     <div class="modal modal-blur fade" id="modal-report" tabindex="-1" style="display: none;" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">New Project</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form id="projectformadmin" method="post" enctype="multipart/form-data">
-                    @csrf
-                    <div class="modal-body">
-                        <div id="step1" class="form-step active">
-                            <div class="row">
-                                <div class="col-6">
-                                    <h5 class="modal-title">Project Details</h5>
-                                </div>
-                                <div class="col-6">
-                                    <div class="mb-3">
-                                        <div class="form-label">To Folder</div>
-                                        <select name="folder_id" class="form-select">
-                                            <option value="">Select Folder</option>
-                                            @foreach ($folders as $folder)
-                                                <option value="{{ $folder->id }}">{{ $folder->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="dynamicFields" style="height: 500px; overflow: hidden; overflow-y: scroll;">
-                                <div class="mb-3 row">
-                                    <label for="projectName" class="col-3 col-form-label required">Project
-                                        Name</label>
-                                    <div class="col">
-                                        <input type="text" pattern="[a-zA-Z]*" id="projectName" name="projectName"
-                                            class="form-control step-one-input" placeholder="Enter project name">
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <label for="projectDetails" class="col-3 col-form-label required">Project
-                                        Details</label>
-                                    <div class="col">
-                                        <textarea id="projectDetails" name="projectDetails" class="form-control step-one-input"
-                                            placeholder="Enter project details"></textarea>
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <label for="projectAttachment"
-                                        class="col-3 col-form-label form-label required ">Project
-                                        Attachment</label>
-                                    <div class="col">
-                                        <input type="file" id="projectAttachment" name="projectAttachment[]"
-                                            class="step-one-input form-control-file form-control" multiple
-                                            onchange="displaySelectedFiles()">
-                                        <small class="form-hint">Hold down the Ctrl key (Windows) or Command key (Mac)
-                                            to
-                                            select multiple files.</small>
-                                    </div>
-                                </div>
-                                <div id="selectedFilesContainer" class="mb-3 row">
-                                    <label class="col-3 col-form-label">Selected Files</label>
-                                    <div class="col">
-                                        <div class="list-group list-group-flush" id="selectedFilesList"></div>
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <label for="projectCost" class="col-3 col-form-label required">Project
-                                        Cost</label>
-                                    <div class="col">
-                                        <input type="number" id="projectCost" name="projectCost"
-                                            class="form-control step-one-input" placeholder="Enter project cost"
-                                            pattern="\d+(\.\d{1,2})?">
-                                    </div>
-                                </div>
-
-                                <div class="mb-3 row">
-                                    <label for="clientName" class="col-3 col-form-label required">Client Name</label>
-                                    <div class="col">
-                                        <input type="text" id="clientName" name="clientName"
-                                            class="form-control step-one-input" placeholder="Enter client name">
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <label for="projectLocation" class="col-3 col-form-label required">Project
-                                        Location</label>
-                                    <div class="col">
-                                        <input type="text" id="projectLocation" name="projectLocation"
-                                            class="form-control step-one-input" placeholder="Enter project location">
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <label for="projectDueDate" class="col-3 col-form-label required">Project Due
-                                        Date</label>
-                                    <div class="col">
-                                        <input type="date" id="projectDueDate" name="projectDueDate"
-                                            class="form-control step-one-input">
-                                    </div>
-                                </div>
-                                <div class="mb-3 row">
-                                    <div class="col">
-                                        <div class="btn btn-primary" onclick="addMoreOption()">Add More</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
-                                    Cancel
-                                </a>
-                                <div class="btn btn-success step-one-next">Next</div>
-                            </div>
-                        </div>
-                        <div id="step2" class="form-step">
-                            <h5 class="modal-title">Workers Details</h5>
-                            <div class="modal-body">
-                                <div class="btn btn-warning" onclick="removeWorker()">Remove Worker</div>
-                                <div class="btn btn-primary add-worker-button">Add Worker</div>
-
-                            </div>
-                            <div id="workerFormsContainer" style="height: 415px; overflow: hidden; overflow-y: scroll;">
-                                <div class="worker-form">
-                                    <div class="mb-3 row">
-                                        <label for="workerName" class="col-3 col-form-label required">Name</label>
-                                        <div class="col">
-                                            <input type="text" id="workerName" name="workerName[]"
-                                                class="form-control worker-input" placeholder="Enter Name">
-                                        </div>
-                                    </div>
-                                    <div class="mb-3 row">
-                                        <label for="workerEmail" class="col-3 col-form-label required">Email
-                                            address</label>
-                                        <div class="col">
-                                            <input type="email" id="workerEmail" name="workerEmail[]"
-                                                class="form-control worker-input" placeholder="Enter email">
-                                            <small class="form-hint">We'll never share your email with anyone
-                                                else.</small>
-                                        </div>
-                                    </div>
-                                    <div class="mb-3 row">
-                                        <label for="workerDesignation"
-                                            class="col-3 col-form-label required">Designation</label>
-                                        <div class="col">
-                                            <input type="text" id="workerDesignation" name="workerDesignation[]"
-                                                class="form-control worker-input" placeholder="Enter Designation">
-                                        </div>
-                                    </div>
-                                    <div class="mb-3 row">
-                                        <label for="workerPhone" class="col-3 col-form-label required">Phone</label>
-                                        <div class="col">
-                                            <input type="number" id="workerPhone" name="workerPhone[]"
-                                                class="form-control worker-input" placeholder="Phone">
-                                        </div>
-                                    </div>
-                                    <hr>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
-                                    Cancel
-                                </a>
-                                <div class="btn btn-warning" onclick="prevStep()">Previous</div>
-                                <button class="btn btn-success worker-next">Next</button>
-                            </div>
-                        </div>
-                        <div id="step3" class="form-step">
-                            <div id="preloader" class="loading-screen">
-                                <div class="loading-spinner"></div>
-                            </div>
-                            <div class="empty">
-                                <p class="empty-title">You Want To ?</p>
-                                <div class="empty-action">
-                                    <button class="btn btn-primary" onclick="submitForm()" id="projectaddadmin"><svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            class="icon icon-tabler icon-tabler-device-floppy" width="24"
-                                            height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                            fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path
-                                                d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" />
-                                            <path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                                            <path d="M14 4l0 4l-6 0l0 -4" />
-                                        </svg>Save Project</button>
-                                    <button class="btn btn-success" onclick="startProject()"><svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            class="icon icon-tabler icon-tabler-player-play-filled" width="24"
-                                            height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                            fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path
-                                                d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"
-                                                stroke-width="0" fill="currentColor" />
-                                        </svg>Start Project</button>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
-                                    Cancel
-                                </a>
-                                <button class="btn btn-warning" onclick="prevStep()">Previous</button>
-                            </div>
-                        </div>
+            @if ($ispremium && $package && $allCount['projectCount'] <= $package->project_count)
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">New Project</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                </form>
-            </div>
+                    <form id="projectformadmin" method="post" enctype="multipart/form-data">
+                        @csrf
+                        <div class="modal-body">
+                            <div id="step1" class="form-step active">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <h5 class="modal-title">Project Details</h5>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <div class="form-label">To Folder</div>
+                                            <select name="folder_id" class="form-select">
+                                                <option value="">Select Folder</option>
+                                                @foreach ($folders as $folder)
+                                                    <option value="{{ $folder->id }}">{{ $folder->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="dynamicFields" style="height: 500px; overflow: hidden; overflow-y: scroll;">
+                                    <div class="mb-3 row">
+                                        <label for="projectName" class="col-3 col-form-label required">Project
+                                            Name</label>
+                                        <div class="col">
+                                            <input type="text" pattern="[a-zA-Z]*" id="projectName"
+                                                name="projectName" class="form-control step-one-input"
+                                                placeholder="Enter project name">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectDetails" class="col-3 col-form-label required">Project
+                                            Details</label>
+                                        <div class="col">
+                                            <textarea id="projectDetails" name="projectDetails" class="form-control step-one-input"
+                                                placeholder="Enter project details"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectAttachment"
+                                            class="col-3 col-form-label form-label required ">Project
+                                            Attachment</label>
+                                        <div class="col">
+                                            <input type="file" id="projectAttachment" name="projectAttachment[]"
+                                                class="step-one-input form-control-file form-control" multiple
+                                                onchange="displaySelectedFiles()">
+                                            <small class="form-hint">Hold down the Ctrl key (Windows) or Command key (Mac)
+                                                to
+                                                select multiple files.</small>
+                                        </div>
+                                    </div>
+                                    <div id="selectedFilesContainer" class="mb-3 row">
+                                        <label class="col-3 col-form-label">Selected Files</label>
+                                        <div class="col">
+                                            <div class="list-group list-group-flush" id="selectedFilesList"></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectCost" class="col-3 col-form-label required">Project
+                                            Cost</label>
+                                        <div class="col">
+                                            <input type="number" id="projectCost" name="projectCost"
+                                                class="form-control step-one-input" placeholder="Enter project cost"
+                                                pattern="\d+(\.\d{1,2})?">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3 row">
+                                        <label for="clientName" class="col-3 col-form-label required">Client Name</label>
+                                        <div class="col">
+                                            <input type="text" id="clientName" name="clientName"
+                                                class="form-control step-one-input" placeholder="Enter client name">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectLocation" class="col-3 col-form-label required">Project
+                                            Location</label>
+                                        <div class="col">
+                                            <input type="text" id="projectLocation" name="projectLocation"
+                                                class="form-control step-one-input" placeholder="Enter project location">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="projectDueDate" class="col-3 col-form-label required">Project Due
+                                            Date</label>
+                                        <div class="col">
+                                            <input type="date" id="projectDueDate" name="projectDueDate"
+                                                class="form-control step-one-input">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <div class="col">
+                                            <div class="btn btn-primary" onclick="addMoreOption()">Add More</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
+                                        Cancel
+                                    </a>
+                                    <div class="btn btn-success step-one-next">Next</div>
+                                </div>
+                            </div>
+                            <div id="step2" class="form-step">
+                                <h5 class="modal-title">Workers Details</h5>
+                                <div class="modal-body">
+                                    <div class="btn btn-warning" onclick="removeWorker()">Remove Worker</div>
+                                    <div class="btn btn-primary add-worker-button">Add Worker</div>
+
+                                </div>
+                                <div id="workerFormsContainer"
+                                    style="height: 415px; overflow: hidden; overflow-y: scroll;">
+                                    <div class="worker-form">
+                                        <div class="mb-3 row">
+                                            <label for="workerName" class="col-3 col-form-label required">Name</label>
+                                            <div class="col">
+                                                <input type="text" id="workerName" name="workerName[]"
+                                                    class="form-control worker-input" placeholder="Enter Name">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3 row">
+                                            <label for="workerEmail" class="col-3 col-form-label required">Email
+                                                address</label>
+                                            <div class="col">
+                                                <input type="email" id="workerEmail" name="workerEmail[]"
+                                                    class="form-control worker-input" placeholder="Enter email">
+                                                <small class="form-hint">We'll never share your email with anyone
+                                                    else.</small>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3 row">
+                                            <label for="workerDesignation"
+                                                class="col-3 col-form-label required">Designation</label>
+                                            <div class="col">
+                                                <input type="text" id="workerDesignation" name="workerDesignation[]"
+                                                    class="form-control worker-input" placeholder="Enter Designation">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3 row">
+                                            <label for="workerPhone" class="col-3 col-form-label required">Phone</label>
+                                            <div class="col">
+                                                <input type="number" id="workerPhone" name="workerPhone[]"
+                                                    class="form-control worker-input" placeholder="Phone">
+                                            </div>
+                                        </div>
+                                        <hr>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
+                                        Cancel
+                                    </a>
+                                    <div class="btn btn-warning" onclick="prevStep()">Previous</div>
+                                    <button class="btn btn-success worker-next">Next</button>
+                                </div>
+                            </div>
+                            <div id="step3" class="form-step">
+                                <div id="preloader" class="loading-screen">
+                                    <div class="loading-spinner"></div>
+                                </div>
+                                <div class="empty">
+                                    <p class="empty-title">You Want To ?</p>
+                                    <div class="empty-action">
+                                        <button class="btn btn-primary" onclick="submitForm()" id="projectaddadmin"><svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                class="icon icon-tabler icon-tabler-device-floppy" width="24"
+                                                height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                stroke="currentColor" fill="none" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                <path
+                                                    d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" />
+                                                <path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+                                                <path d="M14 4l0 4l-6 0l0 -4" />
+                                            </svg>Save Project</button>
+                                        <button class="btn btn-success" onclick="startProject()"><svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                class="icon icon-tabler icon-tabler-player-play-filled" width="24"
+                                                height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                stroke="currentColor" fill="none" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                <path
+                                                    d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"
+                                                    stroke-width="0" fill="currentColor" />
+                                            </svg>Start Project</button>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
+                                        Cancel
+                                    </a>
+                                    <button class="btn btn-warning" onclick="prevStep()">Previous</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @else
+            <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Update a Plan</h3>
+                </div>
+                <div class="card-body">This is a wider card with supporting text below as a natural lead-in to additional content. This card has even longer content than the first to show that equal height action.</div>
+                <div class="card-footer">
+                  Last updated 3 mins ago
+                </div>
+              </div>
+            @endif
         </div>
     </div>
     <div class="modal modal-blur fade" id="modal-project" tabindex="-1" style="display: none;" aria-hidden="true">
@@ -1068,10 +1094,11 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modal-project-title">People</h5>
-                    <button type="button" class="btn text-white" style="background-color: #6F1517" id="addMoreFields">
+                    <button type="button" class="btn text-white" style="background-color: #6F1517"
+                        id="addMoreFields">
                         <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-plus"
-                            width="100" height="100" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                            fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            width="100" height="100" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                             <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
                             <path d="M9 12h6" />

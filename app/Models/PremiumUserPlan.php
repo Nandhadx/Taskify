@@ -13,5 +13,11 @@ class PremiumUserPlan extends Model
     protected $fillable = [
         'user_id',
         'plan_details',
+        'project_count',
+        'team_count',
+        'users_count',
+        'folder_count',
+        'people_count',
+        'visitor_count',
     ];
 }

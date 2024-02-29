@@ -11,9 +11,6 @@ use App\Models\Folder;
 use App\Models\Project;
 use App\Models\TeamUser;
 use App\Models\Team;
-use App\Models\Projectfiles;
-use App\Models\User;
-use App\Models\Meeting;
 use App\Models\ProjectWorker;
 
 class Help extends Model
@@ -42,38 +39,38 @@ class Help extends Model
         if (!$user) {
             $user = Auth::user();
         }
+
         if (self::isPremiumUser($user)) {
             $premiumPackage = PremiumUserPlan::where('user_id', $user->id)->first();
+
             if ($premiumPackage) {
                 $premiumPackage->plan_details = json_decode($premiumPackage->plan_details);
+                return $premiumPackage;
             }
-            return $premiumPackage;
         }
+
         return null;
     }
+
 
     public static function AllCount($user = null)
     {
         if (!$user) {
             $user = Auth::user();
         }
-        if (self::isPremiumUser($user)) {
-            $Countproject = Project::where('user_id', $user->id)->count();
-            $CountFolder = Folder::where('user_id', $user->id)->count();
-            $CountTeam = Team::where('admin_team_id', $user->id)->count();
-            $CountProjectWorker = ProjectWorker::where('admin_id', $user->id)->count();
-            $CountTeamUser = TeamUser::where('admin_id', $user->id)->count();
 
-            return [
-                'projectCount' => $Countproject,
-                'folderCount' => $CountFolder,
-                'teamCount' => $CountTeam,
-                'projectWorkerCount' => $CountProjectWorker,
-                'teamUserCount' => $CountTeamUser
-            ];
+        $Countproject = Project::where('user_id', $user->id)->count();
+        $CountFolder = Folder::where('user_id', $user->id)->count();
+        $CountTeam = Team::where('admin_team_id', $user->id)->count();
+        $CountProjectWorker = ProjectWorker::where('admin_id', $user->id)->count();
+        $CountTeamUser = TeamUser::where('admin_id', $user->id)->count();
 
-        }
-
+        return [
+            'projectCount' => $Countproject,
+            'folderCount' => $CountFolder,
+            'teamCount' => $CountTeam,
+            'projectWorkerCount' => $CountProjectWorker,
+            'teamUserCount' => $CountTeamUser
+        ];
     }
 }
-
