@@ -184,7 +184,6 @@
                                                                 <path d="M6 15l6 -6l6 6"></path>
                                                             </svg>
                                                         </a>
-
                                                     </div>
                                                 </div>
                                                 <div style="display: none;" class="silder-body card-body p-0">

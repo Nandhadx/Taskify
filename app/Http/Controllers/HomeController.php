@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ProjectInvitation;
 use App\Models\Chat_request;
+use App\Models\Plan;
+use App\Models\PremiumUser;
+use App\Models\PremiumUserPlan;
 use Carbon\Carbon;
 use Illuminate\Validation\Rule;
 
@@ -29,6 +32,7 @@ class HomeController extends Controller
     {
         $this->middleware('auth');
     }
+
     public function index(): View
     {
         return view('home');
@@ -764,14 +768,27 @@ class HomeController extends Controller
         $tasks = Project::where('user_id', $user->id)->get();
         $teams = Team::where('admin_team_id', $user->id)->get();
         $Meetings = Meeting::where('user_id', $user->id)
-                       ->with('team', 'project')
-                       ->paginate(10);
+            ->with('team', 'project')
+            ->paginate(10);
         return view('adminmeeting', [
             'Teams' => $teams,
             'Projects' => $tasks,
             'Meetings' => $Meetings,
         ]);
     }
+    public function Pricing()
+    {
+        $user = Auth::user();
+        $Plans = Plan::all();
+        $PremiumUser = PremiumUser::where('user_id', $user->id)
+                ->where('status', 1)
+                ->first();
+        return view('adminPricing', [
+            'PremiumUser' => $PremiumUser,
+            'Plans' => $Plans,
+        ]);
+    }
+
     public function adminMeetingPost(Request $request)
     {
         $user = Auth::user();
@@ -841,13 +858,8 @@ class HomeController extends Controller
 
     public function adminvisitorsdelete($id)
     {
-        // Find the visitor by id
         $visitor = User::findOrFail($id);
-
-        // Delete the visitor
         $visitor->delete();
-
-        // Return a success response
         return response()->json(['message' => 'Visitor deleted successfully']);
     }
     public function saveprojects(Request $request)

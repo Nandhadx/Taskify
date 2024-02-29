@@ -51,7 +51,7 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/admin/visitors/{id}', [HomeController::class, 'adminvisitorsdelete'])->name('visitor.destroy'); // Admin profile
     Route::get('/admin/meeting', [HomeController::class, 'adminmeeting'])->name('admin.meeting'); // Admin profile
     Route::post('/admin/meeting', [HomeController::class, 'adminmeetingpost'])->name('admin.meetingpost'); // Admin profile
-
+    Route::get('/admin/pricing', [HomeController::class, 'Pricing'])->name('admin.Pricing'); // Admin profile
     Route::get('/admin/saveprojects', [HomeController::class, 'saveprojects'])->name('admin.saveprojects'); // Admin profile
     Route::get('/admin/saveprojectsall', [HomeController::class, 'getProjectssaveall'])->name('admin.getProjectssaveall'); // Admin profile
     Route::post('/admin/profile/', [HomeController::class, 'adminprofilepost'])->name('admin.profile.post'); // Post admin profile
