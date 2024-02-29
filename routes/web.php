@@ -78,6 +78,8 @@ Route::middleware(['auth', 'user-access:admin'])->group(function () {
     Route::get('/admin/notify', [HomeController::class, 'notify'])->name('admin.notify'); // Admin notifications
     Route::get('groupchatadmin/{id}', [HomeController::class, 'admingroupchat'])->name('admin.groupchat'); // Group chat for admin
     Route::get('groupteamchatadmin/{id}', [HomeController::class, 'adminteamchat'])->name('admin.adminteamchat'); //team chat for admin
+    // Debug Routes
+    Route::get('addpackage/{id}', [HomeController::class, 'addpackagedebug']); //team chat for admin
 });
 
 // Manager routes

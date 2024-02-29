@@ -786,6 +786,8 @@ class HomeController extends Controller
         return view('adminPricing', [
             'PremiumUser' => $PremiumUser,
             'Plans' => $Plans,
+            'user' => $user,
+
         ]);
     }
 
@@ -946,7 +948,6 @@ class HomeController extends Controller
         $upcomingCount = Project::where('status', 1)->count();
         $completedCount = Project::where('status', 2)->count();
         $totalCount = Project::count();
-
         return response()->json([
             'ongoing_projects_count' => $ongoingCount,
             'upcoming_projects_count' => $upcomingCount,
@@ -954,5 +955,27 @@ class HomeController extends Controller
             'total_projects_count' => $totalCount,
         ]);
     }
+
+//debug routes
+
+// public function addpackagedebug($id)
+// {
+//     $user = Auth::user();
+//     $plan =Plan::findOrFail($id);
+//     $planDetailsJson = json_encode($plan);
+//     $PremiumUserPlan =new PremiumUserPlan();
+//     $PremiumUserPlan->user_id = $user->id;
+//     $PremiumUserPlan->plan_details = $planDetailsJson;
+//     $PremiumUserPlan->save();
+//     $PremiumUser =new PremiumUser();
+//     $PremiumUser->user_id = $user->id;
+//     $PremiumUser->buyed_plan_id = $PremiumUserPlan->id;
+//     $PremiumUser->status = 1;
+//     $PremiumUser->expires_at = $plan->expiry_date;
+//     $PremiumUser->save();
+//     return response()->json([
+//         'Planjson' => $planDetailsJson,
+//     ]);
+// }
 
 }

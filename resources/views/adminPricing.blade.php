@@ -1,6 +1,13 @@
 @extends('layouts.afterlogin')
 @section('content')
     <div class="page-wrapper">
+        @php
+
+    $counts = \App\Models\Help::AllCount($user);
+    var_dump($counts);exit();
+@endphp
+
+
         <div class="page-header d-print-none">
             <div class="container-xl">
                 <ul class="pagination ">
@@ -19,20 +26,6 @@
                 </ul>
             </div>
         </div>
-        @php
-            $premiumPackage = premiumpackage();
-        @endphp
-
-        @if ($premiumPackage)
-            {{-- Access premium package details --}}
-            <p>Plan Name: {{ $premiumPackage->plan_name }}</p>
-            <p>Price: ${{ $premiumPackage->price }}</p>
-            {{-- and so on... --}}
-        @else
-            {{-- User is not a premium user --}}
-            <p>No premium package found.</p>
-        @endif
-
         <div class="page-body">
             <div class="container-xl">
                 <div class="row row-cards">
