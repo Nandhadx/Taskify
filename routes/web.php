@@ -12,9 +12,8 @@ Auth::routes();
 Route::get('/', [HandlerController::class, 'login'])->name('login.admin'); // Landing page for admin login
 Route::post('/signup', [RegisterController::class, 'signup'])->name('signup'); // User registration
 Route::post('/adminsignin', [RegisterController::class, 'adminsignin'])->name('adminsignin'); // Admin login
-Route::get('/get-token-count', 'TokenController@getTokenCount'); // Get token count
-Route::post('/logout-user', 'TokenController@logoutUser'); // Logout user
-Route::get('get-token-count', [TokenController::class, 'getTokenCount']); // Get token count (alternative route)
+Route::get('get-token-count', [TokenController::class, 'getTokenCount']);
+Route::post('/logout-user', [TokenController::class, 'logoutUser']); // Logout user
 Route::get('logout-user', [TokenController::class, 'logoutUser']); // Logout user (alternative route)
 Route::get('logoutall', [TokenController::class, 'logoutall'])->name('logoutall'); // Logout all sessions
 Route::get('/workerlogin', [HandlerController::class, 'workerlogin'])->name('workerlogin.user'); // Worker login

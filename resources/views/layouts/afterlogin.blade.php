@@ -46,6 +46,13 @@
     <link href="{{ env('APP.ENV') }}/dist/css/tabler-vendors.min.css?1692870487" rel="stylesheet" />
     <link href="{{ env('APP.ENV') }}/dist/css/demo.min.css?1692870487" rel="stylesheet" />
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            }
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
 </head>

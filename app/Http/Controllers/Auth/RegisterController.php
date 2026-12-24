@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\RegistrationConfirmation;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisterController extends Controller
 {
@@ -75,42 +76,54 @@ class RegisterController extends Controller
             }
         }
     }
-    protected function adminsignin(Request $request)
+    public function adminsignin(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
+            'password' => 'required|string',
         ]);
-        try {
-            $register_code = $this->generateRandomCode();
-            $user = User::where('email', $request->input('email'))->first();
-            Log::error('User: ' . $user);
-            if ($user) {
-                $user->register_code = $register_code;
-                $user->update();
-                // Mail::to($user->email)->send(new RegistrationConfirmation($user->email, $register_code));
-                if (auth()->attempt(['email' => $user->email, 'password' => $user->name])) {
-                    $tokenuser = $this->generateToken();
-                    $user->register_code = $register_code;
-                    $user->token = $tokenuser;
-                    $user->update();
-                    Log::error('reachedaftersuth');
-                    $token = $this->generateToken();
-                    $PersonalAccess = new PersonalAccess;
-                    $PersonalAccess->user_id = $user->id;
-                    $PersonalAccess->token = $token;
-                    $PersonalAccess->save();
-                    if (auth()->user()->type == 'admin') {
-                        return redirect()->route('admin.codeverify');
-                    } elseif (auth()->user()->type == 'manager') {
-                        return redirect()->route('manager.home');
-                    } else {
-                        return redirect()->route('home');
-                    }
-                }
-            }
-        } catch (\Exception $e) {
-            Log::error('Error in adminsignin: ' . $e->getMessage());
+
+        $credentials = $request->only('email', 'password');
+        if (! auth()->validate($credentials)) {
+            return back()
+                ->withErrors(['email' => 'These credentials do not match our records.'])
+                ->onlyInput('email');
         }
+
+        $user = User::where('email', $request->input('email'))->firstOrFail();
+        $user->register_code = $this->generateRandomCode();
+        $user->save();
+
+        try {
+            Mail::to($user->email)->send(new RegistrationConfirmation($user->name, $user->register_code));
+        } catch (TransportExceptionInterface $exception) {
+            $user->register_code = null;
+            $user->save();
+            Log::error('Failed to send login verification email.', ['exception' => $exception]);
+
+            return back()
+                ->withErrors(['email' => 'We could not send the verification code. Check the local mail server and try again.'])
+                ->onlyInput('email');
+        }
+
+        auth()->login($user);
+        $request->session()->regenerate();
+
+        $user->token = $this->generateToken();
+        $user->save();
+
+        $personalAccess = new PersonalAccess;
+        $personalAccess->user_id = $user->id;
+        $personalAccess->token = $this->generateToken();
+        $personalAccess->save();
+
+        if ($user->type === 'admin') {
+            return redirect()->route('admin.codeverify');
+        } elseif ($user->type === 'manager') {
+            return redirect()->route('manager.home');
+        }
+
+        return redirect()->route('home');
     }
     function generateToken($length = 32)
     {

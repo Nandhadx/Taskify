@@ -116,6 +116,14 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+                    <div class="mb-3">
+                        <input type="password" class="form-control @error('password') is-invalid @enderror" name="password"
+                            placeholder="Password" autocomplete="current-password"
+                            style="border: 1px solid black; height: 45px;">
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
                     <div class="form-footer mb-3">
                         <input type="submit" value="Login" class="rounded rounded-pill btn btn-primary w-100"

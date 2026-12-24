@@ -25,7 +25,7 @@ class Help extends Model
 
         if ($user) {
             $premiumUser = PremiumUser::where('user_id', $user->id)
-                ->where('status', 1)
+                ->active()
                 ->first();
 
             return $premiumUser ? true : false;

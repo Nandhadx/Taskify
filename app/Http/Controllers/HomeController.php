@@ -781,7 +781,7 @@ class HomeController extends Controller
         $user = Auth::user();
         $Plans = Plan::all();
         $PremiumUser = PremiumUser::where('user_id', $user->id)
-                ->where('status', 1)
+                ->active()
                 ->first();
         return view('adminPricing', [
             'PremiumUser' => $PremiumUser,
